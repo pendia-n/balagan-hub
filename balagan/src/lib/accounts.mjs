@@ -8,7 +8,9 @@ const hosts = Object.freeze({
   thiskicks: 'thiskicks.balagan.live',
   wemember: 'wemember.balagan.live',
   sorriest: 'sorriest.balagan.live',
-  barara: 'bar.ara.balagan.live'
+  barara: 'bar.ara.balagan.live',
+  'air-death': 'air-death.balagan.live',
+  'echo-deep': 'echo-deep.balagan.live'
 });
 
 function hex(bytes) {

@@ -11,16 +11,19 @@ import {balance,pitchQuote,publishPitch,reserveEntry,settleRound} from '../src/l
 function fixture(t){
  const sql=new DatabaseSync(':memory:');
  t.after(()=>sql.close());
- for(const file of ['0001_accounts_wallet','0003_stripe_lifecycle','0004_billing_cancellation','0006_thiskicks_wallet','0008_pitch_rewards']){
+ for(const file of ['0001_accounts_wallet','0003_stripe_lifecycle','0004_billing_cancellation','0006_thiskicks_wallet','0008_pitch_rewards','0009_thiskicks_categories']){
   sql.exec(readFileSync(new URL('../migrations/'+file+'.sql',import.meta.url),'utf8'));
  }
  sql.exec("INSERT INTO users VALUES('u','fixture','fixture',0)");
  const db={prepare(query){return {bind(...p){return {
-  first:async()=>sql.prepare(query).get(...p),run:async()=>sql.prepare(query).run(...p),
+  first:async()=>sql.prepare(query).get(...p),run:async()=>{
+   const prepared=sql.prepare(query);
+   return prepared.columns().length ? {results:prepared.all(...p)} : {meta:prepared.run(...p)};
+  },
   all:async()=>({results:sql.prepare(query).all(...p)})
  };}};},async batch(statements){
   sql.exec('BEGIN');
-  try{for(const s of statements)await s.run();sql.exec('COMMIT');}catch(error){sql.exec('ROLLBACK');throw error;}
+  try{const result=[];for(const s of statements)result.push(await s.run());sql.exec('COMMIT');return result;}catch(error){sql.exec('ROLLBACK');throw error;}
  }};
  return {db,sql};
 }
@@ -31,14 +34,14 @@ test('one-time purchases are isolated, amount checked, fulfilled once and revoke
  const session={id:'cs_fixture',mode:'payment',payment_status:'paid',payment_intent:'pi_fixture',currency:'usd',metadata:{app:'balagan',order_id:'order'},amount_total:500};
  const event='checkout.session.completed';
  await fulfillStripe({DB:db},wrap(event,{...session,metadata:{app:'other'}}));
- assert.equal(await balance(db,'u'),0);
+ assert.equal(await balance(db,'u'),10);
  await assert.rejects(fulfillStripe({DB:db},wrap(event,{...session,amount_total:499})));
  await fulfillStripe({DB:db},wrap(event,session));
  await fulfillStripe({DB:db},wrap(event,session));
- assert.equal(await balance(db,'u'),50);
+ assert.equal(await balance(db,'u'),60);
  await fulfillStripe({DB:db},wrap('charge.refunded',{refunded:true,payment_intent:'pi_fixture'}));
  await fulfillStripe({DB:db},wrap(event,session));
- assert.equal(await balance(db,'u'),0);
+ assert.equal(await balance(db,'u'),10);
 });
 test('annual plans refill on a clamped monthly anniversary without rollover or duplicates',async t=>{
  const {db,sql}=fixture(t);
@@ -46,10 +49,10 @@ test('annual plans refill on a clamped monthly anniversary without rollover or d
  sql.prepare("INSERT INTO billing_entitlements(id,user_id,offer_id,paid_until,status,period_start) VALUES('sub_fixture','u','wallet-annual',?,'active',?)").run(end,start);
  const feb=Date.UTC(2027,1,28)/1000, march=Date.UTC(2027,2,31)/1000;
  await refill(db,'u',feb);await refill(db,'u',feb);
- assert.equal(await balance(db,'u',feb),600);
+ assert.equal(await balance(db,'u',feb),610);
  await refill(db,'u',march);
- assert.equal(await balance(db,'u',march),600);
- assert.equal(sql.prepare('SELECT count(*) AS n FROM token_grants').get().n,2);
+ assert.equal(await balance(db,'u',march),610);
+ assert.equal(sql.prepare('SELECT count(*) AS n FROM token_grants').get().n,4);
 });
 test('verified tokens can be held, released and charged once with one free challenge per day',async t=>{
  const {db,sql}=fixture(t);
@@ -59,11 +62,11 @@ test('verified tokens can be held, released and charged once with one free chall
  assert.equal((await reserveEntry(db,entry('wemember'),now)).cost,0);
  const bar=entry('barara');
  await reserveEntry(db,bar,now);await reserveEntry(db,bar,now);
- assert.equal(await balance(db,'u',now),20);
+ assert.equal(await balance(db,'u',now),30);
  assert.equal((await reserveEntry(db,entry('sorriest'),now)).cost,20);
  assert.equal(await reserveEntry(db,entry('wemember'),now),undefined);
  await settleRound(db,'barara',bar.roundId,'released','u');
- assert.equal(await balance(db,'u',now),30);
+ assert.equal(await balance(db,'u',now),40);
 });
 test('a Stripe signature covers the exact body and rejects stale timestamps',async()=>{
  const t=1700000000,body='{"fixture":true}',secret='whsec_fixture';
@@ -97,19 +100,21 @@ test('every offer creates Checkout with inline USD pricing and the intended recu
 test('Thiskicks publishes the first pitch free and later pitches for 30 tokens atomically',async t=>{
  const {db,sql}=fixture(t);
  const now=1700000000;
- const pitch={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'The original pitch',image:null,maxCost:0};
+ const pitch={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'The original pitch',image:null,maxCost:0,category:'balagan'};
  const later={...pitch,id:crypto.randomUUID()};
- assert.deepEqual(await pitchQuote(db,'u',now),{cost:0,balance:0});
+ assert.deepEqual(await pitchQuote(db,'u',now),{cost:0,balance:10});
  assert.equal((await publishPitch(db,pitch,now)).id,pitch.id);
  assert.equal(await publishPitch(db,later,now),undefined);
  assert.equal(await publishPitch(db,{...later,maxCost:30},now),undefined);
  sql.exec("INSERT INTO token_grants VALUES('pack','u',50,NULL,0)");
- assert.deepEqual(await pitchQuote(db,'u',now),{cost:30,balance:50});
+ assert.deepEqual(await pitchQuote(db,'u',now),{cost:30,balance:60});
  assert.equal(await publishPitch(db,later,now),undefined);
  assert.equal((await publishPitch(db,{...later,maxCost:30},now)).id,later.id);
  assert.equal((await publishPitch(db,{...later,title:'Retry tries to replace the title',maxCost:30},now)).id,later.id);
- assert.equal(sql.prepare('SELECT title FROM thiskicks_pitches WHERE id=?').get(later.id).title,pitch.title);
- assert.equal(await balance(db,'u',now),20);
+ const saved=sql.prepare('SELECT title,category FROM thiskicks_pitches WHERE id=?').get(later.id);
+ assert.equal(saved.title,pitch.title);
+ assert.equal(saved.category,'balagan');
+ assert.equal(await balance(db,'u',now),30);
  assert.equal(sql.prepare("SELECT count(*) AS n FROM game_entries WHERE game='thiskicks' AND state='spent'").get().n,2);
 });
 
@@ -128,11 +133,11 @@ test('wallet return checks ownership and confirmed Stripe payment before crediti
  assert.equal(await reconcileCheckout(env,'other-user',id),null);
  assert.equal(requests,0);
  assert.equal(await reconcileCheckout(env,'u',id),'pending');
- assert.equal(await balance(db,'u'),0);
+ assert.equal(await balance(db,'u'),10);
  payment='paid';
  assert.equal(await reconcileCheckout(env,'u',id),'paid');
  assert.equal(await reconcileCheckout(env,'u',id),'paid');
- assert.equal(await balance(db,'u'),50);
+ assert.equal(await balance(db,'u'),60);
  assert.equal(requests,2);
 });
 
@@ -150,9 +155,9 @@ test('a confirmed subscription return and repeated invoice cannot double-credit 
  ));
  const env={DB:db,STRIPE_SECRET_KEY:'fixture'};
  assert.equal(await reconcileCheckout(env,'u',id),'paid');
- assert.equal(await balance(db,'u'),600);
+ assert.equal(await balance(db,'u'),610);
  await fulfillStripe(env,wrap('invoice.paid',invoice));
- assert.equal(await balance(db,'u'),600);
+ assert.equal(await balance(db,'u'),610);
 });
 
 test('signed webhook credits delayed paid checkout exactly once and rejects forged payloads',async t=>{
@@ -172,10 +177,10 @@ test('signed webhook credits delayed paid checkout exactly once and rejects forg
  assert.equal((await send('checkout.session.completed','paid','wrong-secret')).status,400);
  assert.equal((await send('checkout.session.completed','paid',secret,'another-app')).status,200);
  assert.equal((await send('checkout.session.completed','unpaid')).status,200);
- assert.equal(await balance(db,'u'),0);
+ assert.equal(await balance(db,'u'),10);
  assert.equal((await send('checkout.session.async_payment_succeeded','paid')).status,200);
  assert.equal((await send('checkout.session.async_payment_succeeded','paid')).status,200);
- assert.equal(await balance(db,'u'),50);
+ assert.equal(await balance(db,'u'),60);
 });
 
 
@@ -184,10 +189,37 @@ test('monthly pitch settlement credits eligible votes once',async t=>{
  const {db,sql}=fixture(t);
  const now=Date.parse('2027-02-28T23:01:00Z'),period=monthWindow(now);
  sql.exec("INSERT INTO users VALUES('v','voter','fixture',0)");
- sql.prepare("INSERT INTO thiskicks_pitches VALUES('pitch','u','Lamp','A lamp',NULL,?)").run(period.start+1);
+ sql.prepare("INSERT INTO thiskicks_pitches(id,owner_id,title,body,image_key,created_at,category) VALUES('pitch','u','Lamp','A game with a lamp',NULL,?,'balagan')").run(period.start+1);
  sql.prepare("INSERT INTO thiskicks_monthly_votes VALUES('pitch','v',?)").run(period.start+2);
  await settlePitchMonth(db,now);
  await settlePitchMonth(db,now);
- assert.equal(await balance(db,'u',Math.floor(now/1000)),350);
+ assert.equal(await balance(db,'u',Math.floor(now/1000)),360);
  assert.equal(sql.prepare('SELECT count(*) AS n FROM thiskicks_reward_months').get().n,1);
+});
+
+test('signup credit is one-time and daily credit first appears at 21:05 UTC without rollover',async t=>{
+ const {signupCredit}=await import('../src/lib/free-credits.mjs');
+ const {db,sql}=fixture(t);
+ const midnight=Date.parse('2027-01-17T21:05:00Z')/1000;
+ sql.prepare("UPDATE users SET created_at=? WHERE id='u'").run(midnight-10);
+ await signupCredit(db,'u',midnight-10).run();
+ await signupCredit(db,'u',midnight-10).run();
+ assert.equal(await balance(db,'u',midnight-1),25);
+ assert.equal(await balance(db,'u',midnight),35);
+ assert.equal(await balance(db,'u',midnight),35);
+ assert.equal(await balance(db,'u',midnight+86400),35);
+});
+
+test('the private arcade wallet charges once and grants only verified, distinct settlements',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t);
+ const userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'arcade','fixture',0);
+ const call=(path,body)=>wallet.fetch(new Request('https://wallet.internal'+path,{method:'POST',body:JSON.stringify({game:'echo-deep',userId,runId,...body})}),{DB:db});
+ assert.equal((await call('/reward',{milestone:1})).status,409);
+ assert.deepEqual(await (await call('/entry')).json(),{balance:5,cost:5});
+ assert.deepEqual(await (await call('/entry')).json(),{balance:5,cost:5});
+ assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:15});
+ assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:15});
+ assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:20});
 });

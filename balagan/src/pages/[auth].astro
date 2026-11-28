@@ -21,7 +21,8 @@ const errors = new Map([
 ---
 <Balagan title={title}>
   <h1>{title}</h1>
-  <p>One account for Thiskicks, Wemember, Sorriest and Barara.</p>
+  <p>One account for your Balagan games and wallet.</p>
+  {mode === 'register' && <p class="notice">Start with 25 free tokens. From the next refill, get 10 free tokens each day at 00:05 UTC+3.</p>}
   <div class="panel auth-panel">
     {code && errors.has(code) && <p class="notice" role="alert">{errors.get(code)}</p>}
     <form method="post" action="/api/account">

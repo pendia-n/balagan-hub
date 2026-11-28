@@ -1,17 +1,19 @@
-const prices = Object.freeze({ wemember:15, sorriest:20, barara:30 });
+import { dailyCredit } from './free-credits.mjs';
+
+const prices = Object.freeze({ wemember:15, sorriest:20, barara:30, 'echo-deep':5 });
 export const pitchPrice = 30;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
   SELECT g.id, g.created_at, g.expires_at, g.amount - COALESCE((
     SELECT sum(a.amount) FROM token_allocations a JOIN game_entries e ON e.id=a.entry_id
     WHERE a.grant_id=g.id AND e.state IN ('reserved','spent')
-  ),0) AS remaining FROM token_grants g WHERE g.user_id=? AND (g.expires_at IS NULL OR g.expires_at>?)
+  ),0) AS remaining FROM token_grants g WHERE g.user_id=? AND g.created_at<=? AND (g.expires_at IS NULL OR g.expires_at>?)
 `;
 
 export async function balance(db, userId, now=timestamp()) {
-  const row = await db.prepare('SELECT COALESCE(sum(remaining),0) AS total FROM ('+availableGrants+')')
-    .bind(userId,now).first();
-  return row.total;
+  const total = db.prepare('SELECT COALESCE(sum(remaining),0) AS total FROM ('+availableGrants+')').bind(userId,now,now);
+  const [, result] = await db.batch([dailyCredit(db,userId,now),total]);
+  return result.results[0].total;
 }
 
 export async function reserveEntry(db, {userId, game, roundId}, now=timestamp()) {
@@ -33,8 +35,8 @@ export async function reserveEntry(db, {userId, game, roundId}, now=timestamp())
     WHERE cost=0 OR cost<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`))
     ON CONFLICT(user_id,game,round_id) DO NOTHING
   `).bind(free,free,userId,game,free,prices[game],
-    id,userId,game,roundId,now,userId,now);
-  await db.batch([reserve,allocateTokens(db,userId,id,now)]);
+    id,userId,game,roundId,now,userId,now,now);
+  await db.batch([dailyCredit(db,userId,now),reserve,allocateTokens(db,userId,id,now)]);
   return db.prepare('SELECT id,state,cost,free_day FROM game_entries WHERE user_id=? AND game=? AND round_id=?')
     .bind(userId,game,roundId).first();
 }
@@ -49,7 +51,7 @@ function allocateTokens(db, userId, id, now) {
     INSERT INTO token_allocations(entry_id,grant_id,amount)
     SELECT e.id,r.id,min(r.remaining,e.cost-r.used)
     FROM game_entries e CROSS JOIN ranked r WHERE e.id=? AND r.used<e.cost
-  `).bind(userId,now,id);
+  `).bind(userId,now,now,id);
 }
 
 export async function pitchQuote(db, userId, now=timestamp()) {
@@ -57,7 +59,7 @@ export async function pitchQuote(db, userId, now=timestamp()) {
   return {cost:prior ? pitchPrice : 0, balance:await balance(db,userId,now)};
 }
 
-export async function publishPitch(db, {id, userId, title, body, image, maxCost}, now=timestamp()) {
+export async function publishPitch(db, {id, userId, title, body, image, maxCost, category='recreational'}, now=timestamp()) {
   const entryId = crypto.randomUUID();
   const charge = db.prepare(`
     WITH quote AS (
@@ -68,12 +70,12 @@ export async function publishPitch(db, {id, userId, title, body, image, maxCost}
     SELECT ?,?,'thiskicks',?,cost,'spent',? FROM quote
     WHERE cost<=? AND (cost=0 OR cost<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`)))
     ON CONFLICT(user_id,game,round_id) DO NOTHING
-  `).bind(userId,pitchPrice,entryId,userId,id,now,maxCost,userId,now);
+  `).bind(userId,pitchPrice,entryId,userId,id,now,maxCost,userId,now,now);
   const publish = db.prepare(`
-    INSERT INTO thiskicks_pitches(id,owner_id,title,body,image_key,created_at)
-    SELECT ?,?,?,?,?,? FROM game_entries WHERE id=?
-  `).bind(id,userId,title,body,image,now,entryId);
-  await db.batch([charge,allocateTokens(db,userId,entryId,now),publish]);
+    INSERT INTO thiskicks_pitches(id,owner_id,title,body,image_key,created_at,category)
+    SELECT ?,?,?,?,?,?,? FROM game_entries WHERE id=?
+  `).bind(id,userId,title,body,image,now,category,entryId);
+  await db.batch([dailyCredit(db,userId,now),charge,allocateTokens(db,userId,entryId,now),publish]);
   return db.prepare('SELECT id,image_key FROM thiskicks_pitches WHERE id=? AND owner_id=?').bind(id,userId).first();
 }
 

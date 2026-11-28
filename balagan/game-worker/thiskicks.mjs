@@ -1,4 +1,4 @@
-import { activeMonth, monthWindow, monthlyPitches, settlePitchMonth } from './pitch-rewards.mjs';
+import { activeMonth, monthlyPitches, settlePitchMonth } from './pitch-rewards.mjs';
 import { brandAsset, brandCSS, brandLink, iconTag } from './brand.mjs';
 import { gameAuth, gameUser } from './game-auth.mjs';
 import { pitchPrice, pitchQuote, publishPitch } from './wallet.mjs';
@@ -9,6 +9,11 @@ const art = 'https://balagan.live/media/thiskicks-wide.png';
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (text, href) => '<a class="button" href="' + esc(href) + '">' + esc(text) + '</a>';
 const pitchId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const categories = Object.freeze({balagan:'For Balagan', recreational:'For Recreational'});
+const isCategory = value => Object.hasOwn(categories,value);
+const badge = value => '<p class="pitch-category">'+categories[isCategory(value)?value:'recreational']+'</p>';
+const options = value => Object.entries(categories).map(([key,label]) =>
+  '<option value="'+key+'"'+(value===key?' selected':'')+'>'+label+'</option>').join('');
 const route = id => '/pitch/' + encodeURIComponent(id);
 const redirect = path => new Response(null,{status:303,headers:{Location:path}});
 const css = `*{box-sizing:border-box}body{background:#edf3d8;color:#263219;margin:0;font:17px/1.55 system-ui,sans-serif}a{color:inherit}nav,main{width:min(1120px,calc(100% - 32px));margin:auto}nav{display:flex;justify-content:space-between;gap:12px;padding:20px 0;border-bottom:1px solid #a9b690}main{padding:30px 0}h1,h2{letter-spacing:-.05em;line-height:1}h1{font-size:clamp(35px,6vw,68px)}h2{font-size:32px}.hero{display:grid;grid-template-columns:1fr 1fr;background:#f8fbe9;border:1px solid #a9b690;border-radius:8px;overflow:hidden}.hero div,.panel{padding:clamp(16px,4vw,39px)}.hero img{width:100%;height:100%;object-fit:cover}.panel{background:#f8fbe9;border:1px solid #a9b690;border-radius:8px;margin-bottom:14px}.columns{display:grid;grid-template-columns:2fr 1fr;gap:18px}.button,button{display:inline-block;color:inherit;background:#dcf16d;border:1px solid #263219;border-radius:4px;padding:10px 14px;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}label{display:block;font-weight:700;margin-top:14px}input,textarea{display:block;width:100%;padding:10px;border:1px solid #a9b690;border-radius:4px;font:inherit;margin:4px 0 14px}textarea{min-height:130px}.attachments{display:block;width:100%;max-height:520px;object-fit:contain}.copy{white-space:pre-wrap;overflow-wrap:anywhere}:focus-visible{outline:3px solid #263219;outline-offset:4px}@media(max-width:700px){.hero,.columns{grid-template-columns:1fr}}`;
@@ -30,8 +35,9 @@ main h1{overflow-wrap:anywhere}
 .board-filter{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:20px 0}
 .board-filter>div:first-child{flex:1 1 220px}
 .board-filter label,.board-filter input{margin-top:0}
-.board-filter input,.board-filter select{margin-bottom:0}
-.board-filter select{font:inherit;padding:10px;border:1px solid #a9b690;border-radius:4px}
+.board-filter input,select{margin-bottom:0}
+select{font:inherit;padding:10px;border:1px solid #a9b690;border-radius:4px}
+.pitch-category{font-size:.82rem;font-weight:750;color:#465237;margin:0 0 8px}
 .board-filter .check{margin:0 0 10px}
 .draft-workbench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:32px 0}
 .draft-workbench h2{margin-top:0}
@@ -98,18 +104,23 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
   if(request.method==='POST'&&request.headers.get('Origin')!==url.origin)return error('Invalid request origin',403);
   const db=env.DB;
   if(path==='/leaderboard'&&request.method==='GET'){
-    const window=monthWindow();
     const {start,end}=activeMonth();
     const rows=await monthlyPitches(db,{start,end});
+    const last=await db.prepare('SELECT month,results_json FROM thiskicks_reward_months ORDER BY month DESC LIMIT 1').first();
+    const leaders=last?JSON.parse(last.results_json).filter(row=>row.rank===1):[];
+    const lastResults = last ? '<h2>Last period closed · '+esc(last.month)+'</h2>'+
+      (leaders.length ? leaders.map(row=>'<article class="panel">'+badge(row.category)+'<h3><a href="'+route(row.id)+'">'+esc(row.title)+'</a></h3><p>First place · '+row.votes+' eligible votes</p>'+(row.category==='balagan'?'<p>Eligible for manual review as a Balagan game idea.</p>':'')+'</article>').join('')
+      : '<p>No pitches qualified.</p>') : '';
     return page('Monthly pitch rewards','<h1>Pitch. Share. Earn.</h1><p>First pitch free, then 30 tokens to publish. Comments and voting are free.</p><p>Every month closes on the 1st at 02:00 UTC+3. Only pitches published and signed-in votes cast during that monthly period qualify. Self-votes and anonymous votes do not count toward rewards.</p><h2>Monthly token prizes</h2><p>1st: 350 · 2nd–3rd: 280 each · 4th–10th: 230 each · 11th–25th: 100 each · 26th–50th: 30 each.</p><p>One winning pitch per creator. Exact ties share the combined prizes of the tied positions, rounded down. Ties across 50th can produce more than 50 winners. Pitches need at least one eligible vote.</p><h2>Current standings</h2>'+
-      (rows.length?rows.map(row=>'<article class="panel"><strong>'+row.rank+' · '+row.votes+' votes · '+row.amount+' tokens if standings hold</strong><h3><a href="'+route(row.id)+'">'+esc(row.title)+'</a></h3></article>').join(''):'<p>No qualifying votes yet. Publish and share your pitch.</p>')+
-      '<p>Rewards are credited to your Balagan wallet after the deadline.</p>'+link('Browse pitches','/board'));
+      (rows.length?rows.map(row=>'<article class="panel"><strong>'+row.rank+' · '+row.votes+' votes · '+row.amount+' tokens if standings hold</strong>'+badge(row.category)+'<h3><a href="'+route(row.id)+'">'+esc(row.title)+'</a></h3></article>').join(''):'<p>No qualifying votes yet. Publish and share your pitch.</p>')+
+      '<p>Rewards are credited to your Balagan wallet after the deadline. First-place pitches in For Balagan are reviewed manually as possible games.</p>'+lastResults+link('Browse pitches','/board'));
   }
   if(path==='/board'&&request.method==='GET'){
     const count=20;
     const query=(url.searchParams.get('q')||'').trim().slice(0,120);
     const terms=query.match(/[\p{L}\p{N}]+/gu)?.slice(0,12) ?? [];
     const oldest=url.searchParams.get('sort')==='oldest';
+    const category = url.searchParams.get('category');
     const withImage=url.searchParams.get('image')==='1';
     const before=url.searchParams.get('before');
     const token=before || url.searchParams.get('after') || '';
@@ -122,6 +133,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
       conditions.push('thiskicks_pitch_search MATCH ?');
       binds.push(terms.map(term=>'"'+term+'"*').join(' '));
     }
+    if(isCategory(category)){ conditions.push('p.category=?'); binds.push(category); }
     if(withImage)conditions.push('p.image_key IS NOT NULL');
     if(valid){
       conditions.push('(p.created_at,p.id) '+(ascending?'>':'<')+' (?,?)');
@@ -130,14 +142,15 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
     const searchJoin=terms.length?' JOIN thiskicks_pitch_search ON thiskicks_pitch_search.rowid=p.rowid':'';
     const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
     const order=ascending?' ASC':' DESC';
-    const {results}=await db.prepare('SELECT p.id,p.title,p.body,p.created_at FROM thiskicks_pitches p'+searchJoin+where+
+    const {results}=await db.prepare('SELECT p.id,p.title,p.body,p.category,p.created_at FROM thiskicks_pitches p'+searchJoin+where+
       ' ORDER BY p.created_at'+order+',p.id'+order+' LIMIT ?').bind(...binds,count+1).all();
     const extra=results.length>count;
     const pitches=results.slice(0,count);
     if(reverse)pitches.reverse();
-    const rows=pitches.map(p=>'<article class="panel"><h3><a href="'+route(p.id)+'">'+esc(p.title)+'</a></h3>'+fmt(p.body.slice(0,180))+'</article>').join('');
+    const rows=pitches.map(p=>'<article class="panel">'+badge(p.category)+'<h3><a href="'+route(p.id)+'">'+esc(p.title)+'</a></h3>'+fmt(p.body.slice(0,180))+'</article>').join('');
     const pageUrl=(direction,pitch)=>{
       const params=new URLSearchParams({q:query,sort:oldest?'oldest':'newest'});
+      if(isCategory(category))params.set('category',category);
       if(withImage)params.set('image','1');
       if(pitch)params.set(direction,pitch.created_at+'.'+pitch.id);
       return '/board?'+params;
@@ -149,10 +162,11 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
       <form class="panel board-filter" method="get" action="/board">
         <div><label for="q">Search pitches</label><input type="search" id="q" name="q" maxlength="120" value="${esc(query)}" placeholder="Product name or keyword"></div>
         <div><label for="sort">Sort by</label><select id="sort" name="sort"><option value="newest">Newest first</option><option value="oldest" ${oldest?'selected':''}>Oldest first</option></select></div>
+        <div><label for="board-category">Category</label><select id="board-category" name="category"><option value="">All pitches</option>${options(category)}</select></div>
         <label class="check"><input type="checkbox" name="image" value="1" ${withImage?'checked':''}> With images</label>
         <div><button>Apply filters</button> <a href="/board">Clear</a></div>
       </form>
-      <section id="board">${rows||(query||withImage||valid?'<p>No pitches match this view. <a href="/board">View all pitches</a>.</p>':'<p>No pitches have been published yet. <a href="/new">Publish the first pitch</a>.</p>')}</section>
+      <section id="board">${rows||(query||withImage||valid||isCategory(category)?'<p>No pitches match this view. <a href="/board">View all pitches</a>.</p>':'<p>No pitches have been published yet. <a href="/new">Publish the first pitch</a>.</p>')}</section>
       <div class="board-pages" aria-label="Pitch pages">
         ${pitches.length&&(reverse?extra:valid)?link('Previous page',pageUrl('before',pitches[0])):''}
         ${pitches.length&&(reverse?valid:extra)?link('Next page',pageUrl('after',pitches.at(-1))):''}
@@ -163,7 +177,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
       <section class="hero">
         <div>
           <h1>Would anyone buy this?</h1>
-          <p>Pitch something you’re building, thinking of selling, or making up for fun. Hear what people would buy, question, or change.</p>
+          <p>Suggest a game for Balagan or share a recreational pitch for your music, art, product or anything you’re making. Find out what people like and what they would change.</p>
           ${link('Write a pitch','/new')} <a href="/board">Browse pitches</a>
         </div>
         <img src="${art}" alt="An inventor presents a tiny umbrella for a houseplant" width="1672" height="941">
@@ -196,7 +210,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
         <section>
           <h2>From idea to feedback</h2>
           <ol>
-            <li><strong>Write.</strong> Give your product a name and explain who it’s for and what it does. Add one PNG, JPG or GIF if it helps.</li>
+            <li><strong>Write.</strong> Choose a category and tell people what you’re proposing. Add one PNG, JPG or GIF if it helps.</li>
             <li><strong>Publish and share.</strong> Sign in with Balagan and send people the link to your pitch. Check your text and image first. A published pitch can’t be edited or deleted.</li>
             <li><strong>Hear what people think.</strong> Anyone can browse, vote, and comment for free. Comments from signed-out visitors appear as <strong>anon</strong>.</li>
           </ol>
@@ -216,7 +230,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
     const user=await gameUser(request,env,game);
     if(!user)return redirect('/auth/start?next='+encodeURIComponent(path+url.search));
     await refill(db,user.id);
-    const renderForm = async (id, title='', body='', notice='', status=200) => {
+    const renderForm = async (id, title='', body='', notice='', status=200, category='') => {
       const quote=await pitchQuote(db,user.id);
       const hasFunds=quote.balance>=quote.cost;
       const price=quote.cost===0?'free':quote.cost+' tokens';
@@ -229,7 +243,12 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
           <form method="post" enctype="multipart/form-data">
             <input type="hidden" name="pitchId" value="${id}">
             <input type="hidden" name="maxCost" value="${quote.cost}">
-            <label for="title">Product name</label>
+            <label for="category">Category</label>
+            <select id="category" name="category" required aria-describedby="category-help">
+              <option value="">Choose a category</option>${options(category)}
+            </select>
+            <p id="category-help"><strong>For Balagan</strong> is for game ideas only. Describe what players do and how a round works. <strong>For Recreational</strong> is for any other pitch, including music, art and products.</p>
+            <label for="title">Pitch title</label>
             <input id="title" name="title" maxlength="80" required value="${esc(title)}">
             <label for="body">Your pitch</label>
             <textarea id="body" name="body" maxlength="800" required>${esc(body)}</textarea>
@@ -248,26 +267,28 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
     catch { return error('Invalid pitch form',400); }
     if(!data)return error('Upload too large',413);
     const title=String(data.get('title')||'').trim(), body=String(data.get('body')||'').trim(), file=data.get('image');
+    const category=data.get('category');
     const id=String(data.get('pitchId')||''), quoted=data.get('maxCost');
     if(!pitchId.test(id)||!['0',String(pitchPrice)].includes(quoted))return error('Reload the pitch form and try again',400);
     const prior=await db.prepare('SELECT id FROM thiskicks_pitches WHERE id=? AND owner_id=?').bind(id,user.id).first();
     if(prior)return redirect(route(prior.id));
-    if(!title||title.length>80||!body||body.length>800)return renderForm(id,title,body,'Enter a product name and a pitch of at most 800 characters.',400);
-    if(data.get('confirmed')!=='yes')return renderForm(id,title,body,'Confirm that published pitches are permanent.',400);
+    if(!isCategory(category))return renderForm(id,title,body,'Choose a pitch category.',400);
+    if(!title||title.length>80||!body||body.length>800)return renderForm(id,title,body,'Enter a title and a pitch of at most 800 characters.',400,category);
+    if(data.get('confirmed')!=='yes')return renderForm(id,title,body,'Confirm that published pitches are permanent.',400,category);
     let image=null;
     if(file instanceof File&&file.size){
-      if(file.size>5_242_880)return renderForm(id,title,body,'Choose an image no larger than 5 MB.',413);
+      if(file.size>5_242_880)return renderForm(id,title,body,'Choose an image no larger than 5 MB.',413,category);
       image=await saveImage(file,env,id);
-      if(!image)return renderForm(id,title,body,'Choose a valid PNG, JPG or GIF.',415);
+      if(!image)return renderForm(id,title,body,'Choose a valid PNG, JPG or GIF.',415,category);
     }
     // A failed D1 response can be ambiguous. Keep the upload if its commit status is unknown.
-    const saved=await publishPitch(db,{id,userId:user.id,title,body,image,maxCost:Number(quoted)});
+    const saved=await publishPitch(db,{id,userId:user.id,title,body,image,category,maxCost:Number(quoted)});
     if(image&&saved?.image_key!==image)await env.PITCH_MEDIA.delete(image);
     if(saved)return redirect(route(id));
     const quote=await pitchQuote(db,user.id);
     const reattach=image?' Choose your image again before submitting.':'';
-    if(quote.cost>Number(quoted))return renderForm(id,title,body,'Your first free pitch has already been published. Review the new price and confirm.'+reattach,409);
-    return renderForm(id,title,body,'You don’t have enough tokens to publish. Add tokens and try again.'+reattach,402);
+    if(quote.cost>Number(quoted))return renderForm(id,title,body,'Your first free pitch has already been published. Review the new price and confirm.'+reattach,409,category);
+    return renderForm(id,title,body,'You don’t have enough tokens to publish. Add tokens and try again.'+reattach,402,category);
   }
 
   const match=/^\/pitch\/([a-z0-9-]+)(?:\/(image|comment|vote))?$/.exec(path);
@@ -307,5 +328,5 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
   const user=await gameUser(request,env,game);
   const comments=await db.prepare('SELECT author,body FROM thiskicks_comments WHERE pitch_id=? ORDER BY created_at DESC,id LIMIT 80').bind(id).all();
   const votes=await db.prepare('SELECT count(*) AS total FROM thiskicks_votes WHERE pitch_id=?').bind(id).first();
-  return page(pitch.title,'<h1>'+esc(pitch.title)+'</h1><div class="columns"><section class="panel">'+(pitch.image_key?'<img class="attachments" src="'+route(id)+'/image" alt="Pitch illustration">':'')+fmt(pitch.body)+form(route(id)+'/vote','<button>Vote · '+votes.total+'</button>')+'</section><aside class="panel"><h2>Comments</h2>'+form(route(id)+'/comment','<label for="comment">Comment as '+esc(user?.username??'anon')+'</label><textarea id="comment" name="comment" maxlength="400" required></textarea><button>Post comment</button>')+comments.results.map(row=>'<div><strong>'+esc(row.author)+'</strong>'+fmt(row.body)+'</div>').join('')+'</aside></div>');
+  return page(pitch.title,badge(pitch.category)+'<h1>'+esc(pitch.title)+'</h1><div class="columns"><section class="panel">'+(pitch.image_key?'<img class="attachments" src="'+route(id)+'/image" alt="Pitch illustration">':'')+fmt(pitch.body)+form(route(id)+'/vote','<button>Vote · '+votes.total+'</button>')+'</section><aside class="panel"><h2>Comments</h2>'+form(route(id)+'/comment','<label for="comment">Comment as '+esc(user?.username??'anon')+'</label><textarea id="comment" name="comment" maxlength="400" required></textarea><button>Post comment</button>')+comments.results.map(row=>'<div><strong>'+esc(row.author)+'</strong>'+fmt(row.body)+'</div>').join('')+'</aside></div>');
 }};

@@ -23,7 +23,10 @@ async function database(t,files){
  const db={prepare(query){const prepareBound=(...args)=>({
   first:async()=>sqlite.prepare(query).get(...args),
   all:async()=>({results:sqlite.prepare(query).all(...args)}),
-  run:async()=>({meta:{changes:Number(sqlite.prepare(query).run(...args).changes)}}),
+  run:async()=>{
+   const stmt=sqlite.prepare(query);
+   return stmt.columns().length?{results:stmt.all(...args)}:{meta:{changes:Number(stmt.run(...args).changes)}};
+  },
  });return {...prepareBound(),bind:prepareBound};},async batch(statements){
   sqlite.exec('BEGIN');
   try{const res=[];for(const s of statements)res.push(await s.run());sqlite.exec('COMMIT');return res;}
@@ -156,7 +159,7 @@ test('Sorriest schedules 19 contests, charges 20, caps replies and pays human-vo
  await act(f,route,two,'vote',{choice:one.id});
  f.skip(game.vote_until-f.now()+1000);
  assert.match(await(await f.request(route,one)).text(),/2 votes/);
- assert.equal(await money(f,two),100);
- assert.equal(await money(f,one),100);
- assert.equal(await money(f,three),80);
+ assert.equal(await money(f,two),110);
+ assert.equal(await money(f,one),110);
+ assert.equal(await money(f,three),90);
 });

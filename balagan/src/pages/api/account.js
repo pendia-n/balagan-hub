@@ -1,5 +1,6 @@
 import { bindings, handoff, handoffPath, hub, signedIn } from '../../lib/hub.mjs';
 import { digest, hashPassword, matchesPassword, newSession, validUsername, validPassword } from '../../lib/accounts.mjs';
+import { signupCredit } from '../../lib/free-credits.mjs';
 import { signSession, sessionCookie } from '../../lib/session.mjs';
 export const prerender = false;
 
@@ -47,8 +48,9 @@ export async function POST({ request, cookies, url }) {
   let user;
   if (mode === 'register') {
     user = { id: crypto.randomUUID() };
-    const result = await db.prepare('INSERT INTO users VALUES (?,?,?,?) ON CONFLICT(username) DO NOTHING')
-      .bind(user.id, username, await hashPassword(password, bindings.BALAGAN_PASSWORD_PEPPER), now).run();
+    const createUser = db.prepare('INSERT INTO users VALUES (?,?,?,?) ON CONFLICT(username) DO NOTHING')
+      .bind(user.id, username, await hashPassword(password, bindings.BALAGAN_PASSWORD_PEPPER), now);
+    const [result] = await db.batch([createUser, signupCredit(db, user.id, now)]);
     if (result.meta.changes !== 1) return error('username');
   } else {
     user = await db.prepare('SELECT id,password_hash FROM users WHERE username=?').bind(username).first();

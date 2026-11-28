@@ -1,0 +1,43 @@
+import { refill } from '../src/lib/fulfill.mjs';
+import { balance, reserveEntry, settleRound } from '../src/lib/wallet.mjs';
+
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const response = (body, status = 200) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'no-store' }
+});
+
+export default {
+  async fetch(request, { DB }) {
+    if (request.method !== 'POST') return response({error:'method'}, 405);
+    const path = new URL(request.url).pathname;
+    if (!['/balance','/entry','/reward'].includes(path)) return response({error:'route'}, 404);
+    const info = await request.json().catch(() => null);
+    if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
+    const { userId, game, runId, milestone } = info;
+    const now = Math.floor(Date.now() / 1000);
+    if (path === '/balance') {
+      await refill(DB,userId,now);
+      return response({balance:await balance(DB,userId,now)});
+    }
+    if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
+    if (path === '/entry') {
+      if (game !== 'echo-deep') return response({error:'game'}, 400);
+      await refill(DB,userId,now);
+      const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
+      if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)}, 402);
+      await settleRound(DB,game,runId,'spent',userId);
+      return response({balance:await balance(DB,userId,now),cost:entry.cost});
+    }
+    if (!['echo-deep','air-death'].includes(game) || !Number.isSafeInteger(milestone) || milestone < 1
+      || (game === 'air-death' && milestone !== 1)) return response({error:'milestone'}, 400);
+    if (game === 'echo-deep') {
+      const paid = await DB.prepare(`SELECT 1 FROM game_entries
+        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=5`).bind(game,userId,runId).first();
+      if (!paid) return response({error:'entry'}, 409);
+    }
+    const key = 'solo-reward:' + game + ':' + runId + ':' + milestone + ':' + userId;
+    await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+      SELECT ?,id,?,NULL,? FROM users WHERE id=?`).bind(key,game === 'echo-deep' ? 10 : 5,now,userId).run();
+    return response({balance:await balance(DB,userId,now)});
+  }
+};
