@@ -23,7 +23,7 @@ const games = [
   },
   {
     name: 'Thiskicks', kind: 'Public pitch board', href: 'https://thiskicks.balagan.live/',
-    setup: 'Pitch a product idea, share its link and see what people would buy or change. Published pitches are public and permanent.',
+    setup: 'Pitch a game for Balagan, or share music, art, a product or another idea. Published pitches are public and permanent.',
     entry: 'First pitch free, then 30 tokens per pitch. Comments and voting are free.',
     rewards: 'Monthly top pitches earn 30–350 tokens. Equal votes share the prizes for their tied positions.',
   },
@@ -34,6 +34,11 @@ const gameActions = {
   Barara: {line:'Two sides. One missing cookie.', first:'Give a practice verdict', firstPath:'#practice', second:'Open a court', secondPath:'challenge/new'},
   Thiskicks: {line:'Would anyone buy your idea?', first:'Browse pitches', firstPath:'board', second:'Write a pitch', secondPath:'new'},
 };
+const arcade = [
+  { name:'Snow Rescue', url:'https://snow-rescue.balagan.live/', theme:'snow', genre:'Mountain climb', detail:'Read the next ledge, time your jump and climb the snowy ridges.', price:'Free to play' },
+  { name:'Air Death', url:'https://air-death.balagan.live/', theme:'air', genre:'Oxygen survival', detail:'Navigate the station by scanner and repair the reactor before your air runs out.', price:'Free · earn 5 tokens per five consecutive clears' },
+  { name:'Echo Deep', url:'https://echo-deep.balagan.live/', theme:'echo', genre:'Deep-sea survival', detail:'Steer through narrow cliffs and stay out of reach of creatures in the dark.', price:'5 tokens per run · earn 10 per 10 minutes survived' },
+];
 const packs = Object.values(offers).filter(offer => !offer.interval);
 const memberships = Object.values(offers).filter(offer => offer.interval);
 const period = {monthly:'per month',annual:'per year','two-year':'every two years'};
@@ -43,7 +48,7 @@ const membershipTerms = ['monthly','annual','two-year'];
   <section class="section" id="games">
     <div class="section-intro">
       <h1>Pick what to play.</h1>
-      <p>Three social games and a public pitch board.</p>
+      <p>Three social games, a public pitch board and a solo arcade.</p>
     </div>
     <div class="game-picker" data-game-picker>
       <div class="play-selector" aria-label="Select a game">
@@ -72,10 +77,24 @@ const membershipTerms = ['monthly','annual','two-year'];
     </div>
   </section>
 
+  <section class="section" id="solo">
+    <div class="section-intro"><h2>Solo arcade</h2><p>Play on your phone or computer whenever you have a few minutes.</p></div>
+    <div class="arcade-grid">
+      {arcade.map(game => (
+        <article class:list={['arcade-game', game.theme]}>
+          <p class="game-kind">{game.genre}</p>
+          <h3>{game.name}</h3>
+          <p>{game.detail}</p>
+          <p class="arcade-price">{game.price}</p>
+          <a class="button" href={game.url}>Play {game.name}</a>
+        </article>
+      ))}
+    </div>
+  </section>
   <section class="hero">
     <div>
       <h2>Make a little trouble with friends.</h2>
-      <p>Balagan brings together three social games and a public pitch board. One account gets you into all four, and one wallet holds the tokens you buy and win.</p>
+      <p>Play with friends, try a solo challenge, or share a pitch. One account gives you a Balagan wallet for the tokens you buy, receive and earn.</p>
       <div class="actions"><a class="button" href="/register">Create a free account</a><a href="#games">Back to games</a></div>
     </div>
     <img src="/media/balagan-wide.png" alt="Friends laughing around a games table" width="1672" height="941" loading="lazy">
@@ -87,7 +106,7 @@ const membershipTerms = ['monthly','annual','two-year'];
     <a class="button" href="/earn">See how to earn tokens</a>
   </section>
   <section class="section" id="tokens">
-    <div class="section-intro"><h2>One wallet for all four</h2><p>Tokens pay for game entry and extra Thiskicks pitches. When you place in a game, your rewards go into the same wallet. Signing up is free.</p></div>
+    <div class="section-intro"><h2>One Balagan wallet</h2><p>Tokens pay for game entry and extra Thiskicks pitches. Sign up for 25 free tokens. Get 10 more each day at 00:05 UTC+3. Unused daily tokens expire at the next refill.</p></div>
     <div class="pricing">
       <section><h3>One-time packs</h3><dl>
         {packs.map(offer => <div><dt>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}
@@ -132,6 +151,15 @@ const membershipTerms = ['monthly','annual','two-year'];
   }
 </script>
 <style>
+.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.arcade-game{min-width:0;border-radius:9px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;align-items:start}
+.arcade-game h3{font-size:clamp(1.6rem,3vw,2.3rem);margin:0;letter-spacing:-.035em}
+.arcade-game.snow{background:#dde9f5;color:#1d334c}
+.arcade-game.air{background:#23272e;color:#f2f7f5}
+.arcade-game.echo{background:#0f3545;color:#dbfbff}
+.arcade-game .arcade-price{font-weight:750;margin-top:auto;padding-top:.5em}
+@media(max-width:760px){.arcade-grid{grid-template-columns:1fr}}
+
 .hero{margin-top:clamp(36px,6vw,66px);display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);background:#3b1436;color:#fff4dc;border-radius:10px;overflow:hidden}
 .hero>div{align-self:center;padding:clamp(20px,4.4vw,56px)}
 .hero h2{font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.65rem)}
