@@ -242,3 +242,22 @@ test('Mosslight charges one pass and credits each eligible find once',async t=>{
  assert.deepEqual(await (await call('/cove-reward',{loot:'gold'})).json(),{amount:25});
  assert.deepEqual(await (await call('/balance')).json(),{balance:40});
 });
+
+test('scheduled arcade fees and rewards settle once',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t);
+ const userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'arcade3','fixture',0);
+ const call=(path,body={})=>wallet.fetch(new Request('https://wallet.internal/'+path,{
+  method:'POST',body:JSON.stringify({game:'pair-us',userId,runId,...body})
+ }),{DB:db});
+ assert.equal((await call('pair-hold')).status,200);
+ assert.equal((await call('pair-hold')).status,200);
+ assert.deepEqual(await (await call('balance')).json(),{balance:5});
+ assert.equal((await call('pair-settle',{outcome:'spent'})).status,200);
+ assert.deepEqual(await (await call('social-reward',{amount:25})).json(),{amount:25});
+ assert.deepEqual(await (await call('social-reward',{amount:10})).json(),{amount:25});
+ assert.equal((await call('social-reward',{game:'weight-crack',amount:25})).status,400);
+ assert.deepEqual(await (await call('social-reward',{game:'height-lego',amount:15})).json(),{amount:15});
+ assert.deepEqual(await (await call('balance')).json(),{balance:45});
+});

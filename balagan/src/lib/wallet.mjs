@@ -1,6 +1,6 @@
 import { dailyCredit } from './free-credits.mjs';
 
-const prices = Object.freeze({ wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'mosslight-cove':10 });
+const prices = Object.freeze({ wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'mosslight-cove':10, 'pair-us':5 });
 export const pitchPrice = 30;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
