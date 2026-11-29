@@ -21,23 +21,25 @@ export default {
     }
     if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
     if (path === '/entry') {
-      if (game !== 'echo-deep') return response({error:'game'}, 400);
+      if (!['echo-deep','air-death','parcel-float'].includes(game)) return response({error:'game'}, 400);
       await refill(DB,userId,now);
       const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
       if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)}, 402);
       await settleRound(DB,game,runId,'spent',userId);
       return response({balance:await balance(DB,userId,now),cost:entry.cost});
     }
-    if (!['echo-deep','air-death'].includes(game) || !Number.isSafeInteger(milestone) || milestone < 1
+    if (!['echo-deep','air-death','parcel-float'].includes(game) || !Number.isSafeInteger(milestone) || milestone < 1
       || (game === 'air-death' && milestone !== 1)) return response({error:'milestone'}, 400);
-    if (game === 'echo-deep') {
+    if (game === 'echo-deep' || game === 'parcel-float') {
       const paid = await DB.prepare(`SELECT 1 FROM game_entries
         WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=5`).bind(game,userId,runId).first();
       if (!paid) return response({error:'entry'}, 409);
     }
     const key = 'solo-reward:' + game + ':' + runId + ':' + milestone + ':' + userId;
     await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
-      SELECT ?,id,?,NULL,? FROM users WHERE id=?`).bind(key,game === 'echo-deep' ? 10 : 5,now,userId).run();
-    return response({balance:await balance(DB,userId,now)});
+      SELECT ?,id,?,NULL,? FROM users WHERE id=?`).bind(key,5,now,userId).run();
+    const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+    if (!grant) return response({error:'grant'}, 409);
+    return response({balance:await balance(DB,userId,now),amount:grant.amount});
   }
 };

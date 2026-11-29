@@ -10,7 +10,8 @@ const hosts = Object.freeze({
   sorriest: 'sorriest.balagan.live',
   barara: 'bar.ara.balagan.live',
   'air-death': 'air-death.balagan.live',
-  'echo-deep': 'echo-deep.balagan.live'
+  'echo-deep': 'echo-deep.balagan.live',
+  'parcel-float': 'parcel-fly.balagan.live'
 });
 
 function hex(bytes) {

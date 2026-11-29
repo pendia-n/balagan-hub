@@ -22,14 +22,14 @@ const games = [
     entry:'20 tokens to enter · Free to browse', action:'See today’s contests', href:'https://sorriest.balagan.live/daily' },
   { id:'air-death', name:'Air Death', modes:['solo'], kind:'Survival · Solo', art:'/arcade/air-death.webp', color:'#a1d4b6',
     description:'Restore power and recover a signal from a space station that keeps rearranging itself.',
-    entry:'Free to play · Earn tokens on streaks', action:'Enter the station', href:'https://air-death.balagan.live/' },
+    entry:'Free entry · 5 tokens to re-enter after timeout', action:'Enter the station', href:'https://air-death.balagan.live/' },
   { id:'wemember', name:'Wemember', modes:['friends'], kind:'Voice memory · Private room', art:'/media/wemember-wide.png', color:'#d3bcef',
     description:'Hear a story once, then see who remembers the most details.',
     entry:'First challenge each UTC day free · Then 15 tokens', action:'Try one listen', href:'https://wemember.balagan.live/#practice',
     secondary:{label:'Host a room', href:'https://wemember.balagan.live/challenge/new'} },
   { id:'echo-deep', name:'Echo Deep', modes:['solo'], kind:'Deep sea survival · Solo', art:'/arcade/echo-deep.webp', color:'#87d9dc',
     description:'Pilot a submarine through a living trench. Keep the hull intact as you dive deeper.',
-    entry:'5 tokens per run · Earn tokens as you survive', action:'Head to the harbor', href:'https://echo-deep.balagan.live/' },
+    entry:'5 tokens per run · Earn 5 per 10 active minutes', action:'Head to the harbor', href:'https://echo-deep.balagan.live/' },
   { id:'barara', name:'Barara', modes:['friends'], kind:'Courtroom · Private room', art:'/media/barara-wide.png', color:'#a9d9c8',
     description:'Argue both sides of a petty dispute and let a jury of friends deliver the verdict.',
     entry:'Free practice verdict · 30 tokens per seat', action:'Give a practice verdict', href:'https://bar.ara.balagan.live/#practice',
@@ -38,6 +38,15 @@ const games = [
     description:'Suggest a Balagan game or share a project of your own. Browse, vote and get feedback.',
     entry:'First pitch free · Then 30 tokens', action:'Browse pitches', href:'https://thiskicks.balagan.live/board',
     secondary:{label:'Write a pitch', href:'https://thiskicks.balagan.live/new'} },
+  { id:'drift-liner', name:'Drift Liner', modes:['solo'], kind:'Cozy river · Solo', art:'/arcade/drift-liner.svg', color:'#a8d2bf',
+    description:'Follow the current, fish for a while and collect keepsakes along the river.',
+    entry:'Free to play', action:'Drift downriver', href:'https://drift-in.balagan.live/' },
+  { id:'slow-vill', name:'Slow Vill', modes:['solo'], kind:'Cozy garden · Shared village', art:'/arcade/slow-vill.svg', color:'#c3d3a3',
+    description:'Plant a garden, leave a note for a neighbor and bring flowers to the village festival.',
+    entry:'Free to play', action:'Visit the village', href:'https://slow-vill.balagan.live/' },
+  { id:'parcel-float', name:'Parcel Float', modes:['solo'], kind:'Delivery platformer · Solo', art:'/arcade/parcel-float.svg', color:'#f4d4a3',
+    description:'Jump and glide between floating islands to post your parcel.',
+    entry:'5 tokens per run · Earn 5 per five deliveries', action:'Visit the post office', href:'https://parcel-fly.balagan.live/' },
   { id:'xmincing', name:'XMincing', modes:['friends'], kind:'Music · Group game', art:'/media/xmincing-wide.png', color:'#f2be87',
     description:'Answer questions as a group and turn the answers into a song.',
     entry:'See the price in XMincing', action:'Open XMincing', href:'https://xmincing-ypoppy.balagan.live/' },
@@ -80,7 +89,7 @@ const games = [
     <div class="game-grid">
       {games.map(game => (
         <article class="cabinet" id={game.id} data-game={game.modes.join(' ')} style={{'--game-color':game.color}}>
-          <a class="cabinet-art" href={game.href} aria-label={game.action + ' — ' + game.name} tabindex="-1">
+          <a class:list={['cabinet-art', game.art.endsWith('.svg') && 'cabinet-logo']} href={game.href} aria-label={game.action + ' — ' + game.name} tabindex="-1">
             <img src={game.art} width="1020" height="576" alt="" loading="lazy" decoding="async" />
           </a>
           <div class="cabinet-copy">
@@ -171,6 +180,8 @@ const games = [
 .cabinet { min-width:0; display:flex; flex-direction:column; overflow:hidden; background:#fff9ef; border:1px solid #aa9c91; border-radius:12px; }
 .cabinet-art { display:block; overflow:hidden; background:var(--game-color); aspect-ratio:16/9; }
 .cabinet-art img { display:block; width:100%; height:100%; object-fit:cover; }
+.cabinet-logo { display:grid; place-items:center; background:linear-gradient(150deg,var(--game-color),#fff9ef); }
+.cabinet-logo img { width:40%;height:auto;max-height:85%;object-fit:contain;filter:drop-shadow(0 5px 6px #2e253132); }
 .cabinet-copy { flex:1; display:flex; flex-direction:column; padding:clamp(12px,1.55vw,20px); }
 .kind { margin:0 0 5px; color:#5c475e; font-weight:750; font-size:.77rem; line-height:1.35; }
 .cabinet h3 { font-family:Georgia,serif; font-size:clamp(1.48rem,2.5vw,2.45rem); margin:0 0 .28em; }

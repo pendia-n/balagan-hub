@@ -219,7 +219,7 @@ test('the private arcade wallet charges once and grants only verified, distinct 
  assert.equal((await call('/reward',{milestone:1})).status,409);
  assert.deepEqual(await (await call('/entry')).json(),{balance:5,cost:5});
  assert.deepEqual(await (await call('/entry')).json(),{balance:5,cost:5});
- assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:15});
- assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:15});
- assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:20});
+ assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:10,amount:5});
+ assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:10,amount:5});
+ assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:15,amount:5});
 });
