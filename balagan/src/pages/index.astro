@@ -2,210 +2,197 @@
 import Balagan from '../layouts/Balagan.astro';
 import { money, offers } from '../lib/offers.mjs';
 
-const games = [
-  {
-    name: 'Wemember', kind: 'Voice memory', href: 'https://wemember.balagan.live/',
-    setup: 'Host reads a short script into a private room. Friends listen once and type the details they remember. Accuracy wins, with speed as the tiebreaker.',
-    entry: 'First challenge free per UTC day, then 15 tokens each.',
-    rewards: '15, 8 and 5 tokens for the top three eligible players.',
-  },
-  {
-    name: 'Sorriest', kind: 'Daily writing contest', href: 'https://sorriest.balagan.live/',
-    setup: 'Join a fictional scandal, write a short apology, then vote on another entrant’s response. Each contest has a full day to write and another to vote.',
-    entry: 'Free to browse. 20 tokens to enter a contest.',
-    rewards: '5–20 tokens for up to ten apologies that receive votes.',
-  },
-  {
-    name: 'Barara', kind: 'Private courtroom', href: 'https://bar.ara.balagan.live/',
-    setup: 'Open a private court for a petty fictional dispute. Two friends argue their sides and up to five jurors decide the case in ten minutes.',
-    entry: '30 tokens per player, including the host and jurors.',
-    rewards: '20 for the winner and 15 per winning-side juror, with at least three ballots.',
-  },
-  {
-    name: 'Thiskicks', kind: 'Public pitch board', href: 'https://thiskicks.balagan.live/',
-    setup: 'Pitch a game for Balagan, or share music, art, a product or another idea. Published pitches are public and permanent.',
-    entry: 'First pitch free, then 30 tokens per pitch. Comments and voting are free.',
-    rewards: 'Monthly top pitches earn 30–350 tokens. Equal votes share the prizes for their tied positions.',
-  },
-];
-const gameActions = {
-  Wemember: {line:'How much can you remember after one listen?', first:'Try one listen', firstPath:'#practice', second:'Host a room', secondPath:'challenge/new'},
-  Sorriest: {line:'What would you say if you ate the last slice?', first:'Try an apology', firstPath:'#practice', second:'See today’s contests', secondPath:'daily'},
-  Barara: {line:'Two sides. One missing cookie.', first:'Give a practice verdict', firstPath:'#practice', second:'Open a court', secondPath:'challenge/new'},
-  Thiskicks: {line:'Would anyone buy your idea?', first:'Browse pitches', firstPath:'board', second:'Write a pitch', secondPath:'new'},
-};
-const arcade = [
-  { name:'Snow Rescue', url:'https://snow-rescue.balagan.live/', theme:'snow', genre:'Mountain climb', detail:'Read the next ledge, time your jump and climb the snowy ridges.', price:'Free to play' },
-  { name:'Air Death', url:'https://air-death.balagan.live/', theme:'air', genre:'Oxygen survival', detail:'Navigate the station by scanner and repair the reactor before your air runs out.', price:'Free · earn 5 tokens per five consecutive clears' },
-  { name:'Echo Deep', url:'https://echo-deep.balagan.live/', theme:'echo', genre:'Deep-sea survival', detail:'Steer through narrow cliffs and stay out of reach of creatures in the dark.', price:'5 tokens per run · earn 10 per 10 minutes survived' },
-];
 const packs = Object.values(offers).filter(offer => !offer.interval);
 const memberships = Object.values(offers).filter(offer => offer.interval);
-const period = {monthly:'per month',annual:'per year','two-year':'every two years'};
-const membershipTerms = ['monthly','annual','two-year'];
+
+const modes = [
+  ['all', 'All'],
+  ['solo', 'Solo'],
+  ['friends', 'With friends'],
+  ['daily', 'Daily'],
+  ['pitches', 'Pitches'],
+] as const;
+
+const games = [
+  { id:'snow-rescue', name:'Snow Rescue', modes:['solo'], kind:'Platformer · Solo', art:'/arcade/snow-rescue.webp', color:'#bad6f2',
+    description:'Double jump across snowy ridges, light lanterns and reach the rescue beacon.',
+    entry:'Free to play', action:'Start climbing', href:'https://snow-rescue.balagan.live/' },
+  { id:'sorriest', name:'Sorriest', modes:['daily'], kind:'Writing contest · Daily', art:'/media/sorriest-wide.png', color:'#f7a9ae',
+    description:'Own up to a ridiculous fictional scandal and see whose apology earns the votes.',
+    entry:'20 tokens to enter · Free to browse', action:'See today’s contests', href:'https://sorriest.balagan.live/daily' },
+  { id:'air-death', name:'Air Death', modes:['solo'], kind:'Survival · Solo', art:'/arcade/air-death.webp', color:'#a1d4b6',
+    description:'Restore power and recover a signal from a space station that keeps rearranging itself.',
+    entry:'Free to play · Earn tokens on streaks', action:'Enter the station', href:'https://air-death.balagan.live/' },
+  { id:'wemember', name:'Wemember', modes:['friends'], kind:'Voice memory · Private room', art:'/media/wemember-wide.png', color:'#d3bcef',
+    description:'Hear a story once, then see who remembers the most details.',
+    entry:'First challenge each UTC day free · Then 15 tokens', action:'Try one listen', href:'https://wemember.balagan.live/#practice',
+    secondary:{label:'Host a room', href:'https://wemember.balagan.live/challenge/new'} },
+  { id:'echo-deep', name:'Echo Deep', modes:['solo'], kind:'Deep sea survival · Solo', art:'/arcade/echo-deep.webp', color:'#87d9dc',
+    description:'Pilot a submarine through a living trench. Keep the hull intact as you dive deeper.',
+    entry:'5 tokens per run · Earn tokens as you survive', action:'Head to the harbor', href:'https://echo-deep.balagan.live/' },
+  { id:'barara', name:'Barara', modes:['friends'], kind:'Courtroom · Private room', art:'/media/barara-wide.png', color:'#a9d9c8',
+    description:'Argue both sides of a petty dispute and let a jury of friends deliver the verdict.',
+    entry:'Free practice verdict · 30 tokens per seat', action:'Give a practice verdict', href:'https://bar.ara.balagan.live/#practice',
+    secondary:{label:'Open a court', href:'https://bar.ara.balagan.live/challenge/new'} },
+  { id:'thiskicks', name:'Thiskicks', modes:['pitches'], kind:'Ideas · Public board', art:'/media/thiskicks-wide.png', color:'#dce689',
+    description:'Suggest a Balagan game or share a project of your own. Browse, vote and get feedback.',
+    entry:'First pitch free · Then 30 tokens', action:'Browse pitches', href:'https://thiskicks.balagan.live/board',
+    secondary:{label:'Write a pitch', href:'https://thiskicks.balagan.live/new'} },
+  { id:'xmincing', name:'XMincing', modes:['friends'], kind:'Music · Group game', art:'/media/xmincing-wide.png', color:'#f2be87',
+    description:'Answer questions as a group and turn the answers into a song.',
+    entry:'See the price in XMincing', action:'Open XMincing', href:'https://xmincing-ypoppy.balagan.live/' },
+];
 ---
-<Balagan>
-  <section class="section" id="games">
-    <div class="section-intro">
-      <h1>Pick what to play.</h1>
-      <p>Three social games, a public pitch board and a solo arcade.</p>
+
+<Balagan title="Balagan Arcade — Play solo or with friends" variant="arcade">
+  <section class="opening" aria-labelledby="opening-title">
+    <div class="opening-copy">
+      <p class="section-label">Balagan arcade</p>
+      <h1 id="opening-title">Pick what<br />to play.</h1>
+      <p>Play solo, get friends together, or see what’s on today.</p>
+      <a class="action primary" href="https://snow-rescue.balagan.live/">Play Snow Rescue <span aria-hidden="true">↗</span></a>
+      <a class="browse" href="#games">Browse all games <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="game-picker" data-game-picker>
-      <div class="play-selector" aria-label="Select a game">
-        {games.map(game => <a href={'#'+game.name.toLowerCase()} data-choice={game.name.toLowerCase()}>{game.name}</a>)}
-      </div>
-      {games.map(game => {
-        const id = game.name.toLowerCase();
-        const actions = gameActions[game.name as keyof typeof gameActions];
-        return <article class:list={['game-stage',id]} id={id} data-game={id}>
-          <div class="game-copy">
-            <p class="game-kind">{game.kind}</p>
-            <h3>{game.name}</h3>
-            <p class="game-line">{actions.line}</p>
-            <div class="actions">
-              <a class="button" href={game.href+actions.firstPath}>{actions.first}</a>
-              <a href={game.href+actions.secondPath}>{actions.second}</a>
-            </div>
-            <section class="game-rules"><h4>How it works</h4>
-              <p>{game.setup}</p>
-              <dl><dt>Entry</dt><dd>{game.entry}</dd><dt>Earn tokens</dt><dd>{game.rewards}</dd></dl>
-            </section>
-          </div>
-          <img src={'/media/'+id+'-wide.png'} alt="" width="1672" height="941" loading="lazy">
-        </article>;
-      })}
-    </div>
+    <figure class="featured">
+      <img src="/arcade/snow-rescue.webp" width="1020" height="576" alt="A climber jumping across a snowy ridge under a winter sun" fetchpriority="high" />
+      <figcaption><strong>Snow Rescue</strong><span>Solo · Free</span></figcaption>
+    </figure>
   </section>
 
-  <section class="section" id="solo">
-    <div class="section-intro"><h2>Solo arcade</h2><p>Play on your phone or computer whenever you have a few minutes.</p></div>
-    <div class="arcade-grid">
-      {arcade.map(game => (
-        <article class:list={['arcade-game', game.theme]}>
-          <p class="game-kind">{game.genre}</p>
-          <h3>{game.name}</h3>
-          <p>{game.detail}</p>
-          <p class="arcade-price">{game.price}</p>
-          <a class="button" href={game.url}>Play {game.name}</a>
+  <div class="today" aria-labelledby="today-title">
+    <div><p class="section-label">On today</p><h2 id="today-title">Sorriest</h2></div>
+    <p>Write an apology for today’s fictional scandals or vote in an open round.</p>
+    <div class="today-actions">
+      <a href="https://sorriest.balagan.live/daily">Find an open round <span aria-hidden="true">↗</span></a>
+      <a href="https://sorriest.balagan.live/daily?status=voting">See voting rounds <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <section class="catalogue" id="games" aria-labelledby="catalogue-title">
+    <div id="solo" class="anchor" aria-hidden="true"></div>
+    <div class="catalogue-heading">
+      <h2 id="catalogue-title">Explore the arcade</h2>
+      <p data-count aria-live="polite">{games.length} to explore</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter the arcade" data-filters hidden>
+      {modes.map(([id, label]) => <button type="button" data-filter={id} aria-pressed={id === 'all'}>{label}</button>)}
+    </div>
+    <div class="game-grid">
+      {games.map(game => (
+        <article class="cabinet" id={game.id} data-game={game.modes.join(' ')} style={{'--game-color':game.color}}>
+          <a class="cabinet-art" href={game.href} aria-label={game.action + ' — ' + game.name} tabindex="-1">
+            <img src={game.art} width="1020" height="576" alt="" loading="lazy" decoding="async" />
+          </a>
+          <div class="cabinet-copy">
+            <p class="kind">{game.kind}</p>
+            <h3>{game.name}</h3>
+            <p class="description">{game.description}</p>
+            <p class="entry">{game.entry}</p>
+            <div class="cabinet-actions">
+              <a class="action" href={game.href}>{game.action} <span aria-hidden="true">↗</span></a>
+              {game.secondary && <a class="game-secondary" href={game.secondary.href}>{game.secondary.label}</a>}
+            </div>
+          </div>
         </article>
       ))}
     </div>
   </section>
-  <section class="hero">
-    <div>
-      <h2>Make a little trouble with friends.</h2>
-      <p>Play with friends, try a solo challenge, or share a pitch. One account gives you a Balagan wallet for the tokens you buy, receive and earn.</p>
-      <div class="actions"><a class="button" href="/register">Create a free account</a><a href="#games">Back to games</a></div>
-    </div>
-    <img src="/media/balagan-wide.png" alt="Friends laughing around a games table" width="1672" height="941" loading="lazy">
-  </section>
 
-  <section class="section earn-section" id="earn">
-    <h2>Play. Place. Earn tokens.</h2>
-    <p>Game rewards go into your Balagan wallet. Spend them on another game or your next Thiskicks pitch.</p>
-    <a class="button" href="/earn">See how to earn tokens</a>
+  <section class="wallet-strip" id="tokens" aria-labelledby="wallet-title">
+    <div><h2 id="wallet-title">One Balagan wallet</h2><p>Start with 25 free tokens. Get 10 more each day at 00:05 UTC+3.</p></div>
+    <div class="wallet-actions"><a class="action primary" href="/wallet">Open wallet</a><a id="earn" href="/earn">How to earn tokens</a></div>
+    <details class="wallet-prices">
+      <summary>View token prices</summary>
+      <div class="price-lists">
+        <div><h3>One-time packs</h3><dl>{packs.map(offer => <div><dt>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}</dl><p>Pack tokens stay until spent.</p></div>
+        <div><h3>Monthly refills</h3><dl>{memberships.map(offer => <div><dt>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} {offer.interval === 'month' ? 'monthly' : offer.count === 2 ? 'every two years' : 'yearly'}</dd></div>)}</dl><p>Unused subscription and daily tokens reset at their next refill.</p></div>
+      </div>
+    </details>
   </section>
-  <section class="section" id="tokens">
-    <div class="section-intro"><h2>One Balagan wallet</h2><p>Tokens pay for game entry and extra Thiskicks pitches. Sign up for 25 free tokens. Get 10 more each day at 00:05 UTC+3. Unused daily tokens expire at the next refill.</p></div>
-    <div class="pricing">
-      <section><h3>One-time packs</h3><dl>
-        {packs.map(offer => <div><dt>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}
-      </dl><p>Pack tokens and game rewards stay in your wallet until spent.</p></section>
-      <section><h3>Optional monthly refills</h3><dl>
-        {memberships.map((offer,i) => <div><dt>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} {period[membershipTerms[i]]}</dd></div>)}
-      </dl><p>Every plan refills monthly. Unused subscription tokens don’t roll over.</p></section>
-    </div>
-    <a class="button" href="/wallet">Open your wallet</a>
-  </section>
-
-  <aside class="elsewhere">
-    <h2>Also on Balagan</h2>
-    <p><a href="https://xmincing-ypoppy.balagan.live">XMincing</a> turns a group’s answers into a song and works without a Balagan sign-in. <a href="https://orach-travel.balagan.live">Orach</a> helps you plan a trip and uses its own sign-in. Each handles its own payments.</p>
-  </aside>
+  <aside class="elsewhere"><a href="https://orach-travel.balagan.live">Orach</a> is a travel planner on Balagan with its own account.</aside>
 </Balagan>
+
 <script>
-  const picker = document.querySelector('[data-game-picker]');
-  if (picker) {
-    const choices = [...picker.querySelectorAll<HTMLAnchorElement>('[data-choice]')];
-    const games = [...picker.querySelectorAll<HTMLElement>('[data-game]')];
-    function select(id: string) {
-      for (const game of games) game.hidden = game.dataset.game !== id;
-      for (const choice of choices) {
-        if (choice.dataset.choice === id) choice.setAttribute('aria-current','true');
-        else choice.removeAttribute('aria-current');
-      }
-    }
-    const hasGame = (id: string) => games.some(game => game.dataset.game === id);
-    select(hasGame(location.hash.slice(1)) ? location.hash.slice(1) : 'wemember');
-    picker.addEventListener('click', event => {
-      const link = (event.target as Element).closest<HTMLAnchorElement>('[data-choice]');
-      if (!link?.dataset.choice || event.defaultPrevented || (event instanceof MouseEvent &&
-        (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))) return;
-      event.preventDefault();
-      history.replaceState(null,'',link.hash);
-      select(link.dataset.choice);
-    });
-    window.addEventListener('hashchange', () => {
-      if (hasGame(location.hash.slice(1))) select(location.hash.slice(1));
-    });
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-game]')];
+  const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const count = document.querySelector('[data-count]');
+
+  function choose(mode: string) {
+    for (const card of cards) card.hidden = mode !== 'all' && !card.dataset.game?.split(' ').includes(mode);
+    for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.filter === mode));
+    if (count) count.textContent = `${cards.filter(card => !card.hidden).length} to explore`;
+  }
+  if (filters) {
+    filters.hidden = false;
+    for (const choice of choices) choice.addEventListener('click', () => choose(choice.dataset.filter ?? 'all'));
+    const selectFragment = () => choose(location.hash === '#solo' ? 'solo' : 'all');
+    selectFragment();
+    window.addEventListener('hashchange', selectFragment);
   }
 </script>
-<style>
-.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.arcade-game{min-width:0;border-radius:9px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;align-items:start}
-.arcade-game h3{font-size:clamp(1.6rem,3vw,2.3rem);margin:0;letter-spacing:-.035em}
-.arcade-game.snow{background:#dde9f5;color:#1d334c}
-.arcade-game.air{background:#23272e;color:#f2f7f5}
-.arcade-game.echo{background:#0f3545;color:#dbfbff}
-.arcade-game .arcade-price{font-weight:750;margin-top:auto;padding-top:.5em}
-@media(max-width:760px){.arcade-grid{grid-template-columns:1fr}}
 
-.hero{margin-top:clamp(36px,6vw,66px);display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);background:#3b1436;color:#fff4dc;border-radius:10px;overflow:hidden}
-.hero>div{align-self:center;padding:clamp(20px,4.4vw,56px)}
-.hero h2{font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.65rem)}
-.hero p{font-size:1.06em;max-width:39ch}
-.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% center}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.actions>a{min-height:44px;display:inline-flex;align-items:center}
-.section{margin-top:clamp(44px,7vw,86px)}
-.section-intro{margin-bottom:24px}
-.section-intro>p{margin:0}
-#games{margin-top:0}
-#games h1{font-family:Georgia,serif;font-size:clamp(2.65rem,6vw,5.2rem);margin-bottom:10px}
-#games .section-intro{margin-bottom:18px}
-@media(max-width:540px){#games .section-intro{margin-bottom:12px}.game-copy{padding:16px}.game-copy p{margin-block:8px}}
-.game-picker{padding:clamp(10px,2vw,20px);border:1px solid #bba1c6;border-radius:12px;background:#fff7ff}
-.play-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.play-selector a{display:grid;place-items:center;text-align:center;min-height:44px;padding:6px;border:1px solid #bba1c6;border-radius:5px;font-weight:750;text-decoration:none}
-.play-selector a:hover,.play-selector a[aria-current]{background:#3b1436;color:#fff4dc}
-.game-stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);border-radius:8px;overflow:hidden;margin-bottom:10px}
-.game-stage[hidden]{display:none}
-.game-stage:last-child{margin-bottom:0}
-.game-copy{padding:clamp(19px,4vw,42px)}
-.game-stage.wemember{background:#e8def7;color:#31224d}
-.game-stage.sorriest{background:#ffdfe4;color:#501329}
-.game-stage.barara{background:#dceee8;color:#103f39}
-.game-stage.thiskicks{background:#edf3d8;color:#263219}
-.game-stage h3{font-family:Georgia,serif;font-size:clamp(2.3rem,6vw,4.5rem);margin:.12em 0}
-.game-kind{font-size:.88em;font-weight:650;margin:0}
-.game-line{font-size:1.16em;font-weight:750;margin:.45em 0}
-.game-stage img{width:100%;height:100%;object-fit:cover}
-.game-rules{border-top:1px solid currentColor;margin-top:18px;padding-top:10px}
-.game-rules h4{margin:0 0 10px;font-size:1rem}
-.game-stage dt{font-weight:750}
-.game-stage dd{margin:0 0 6px}
-.pricing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:16px}
-.pricing section{background:#fff7ff;border-top:4px solid #3b1436;padding:clamp(15px,3vw,28px)}
-.pricing dl{margin:12px 0}
-.pricing dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid #d9c7de}
-.pricing dd{margin:0;font-weight:750}
-.elsewhere{margin-top:45px;border-top:1px solid #bba1c6;padding-top:20px}
-.elsewhere h2{font-size:26px}
-@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{height:auto;aspect-ratio:16/9;max-height:345px}.game-stage{grid-template-columns:minmax(0,1fr)}.game-stage img{height:auto;aspect-ratio:16/9}}
-@media(max-width:540px){.pricing{grid-template-columns:minmax(0,1fr)}.play-selector{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.earn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:26px 0}
-.earn-grid article{padding:26px;background:#fff7ff;border:1px solid #d9c7de;border-radius:12px}
-.earn-grid h3{font-size:24px}.earn-grid strong{font-size:27px}.earn-grid p{margin-bottom:0}
-.game-rules dl{display:grid;gap:5px}.game-rules dd{margin-bottom:12px}
-@media(max-width:800px){.earn-grid{grid-template-columns:1fr}}
+<style>
+:global(.arcade-home) { background:#f1e9dc; color:#211a29; }
+:global(.arcade-home > header) { background:#251c31; color:#fff6e7; border-bottom:1px solid #4b3c54; }
+:global(.arcade-home > main) { padding-top:clamp(18px, 4vw, 46px); }
+:global(.arcade-home > footer) { border-color:#bdb09d; }
+:global(.arcade-home :focus-visible) { outline-color:#9765af; }
+.opening { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:center; gap:clamp(20px,4vw,56px); padding:clamp(20px,4vw,50px); background:#251c31; color:#fff6e7; border-radius:22px; }
+.section-label { margin:0 0 .5rem; font-size:.8rem; font-weight:850; letter-spacing:.11em; text-transform:uppercase; }
+.opening .section-label { color:#eed6a5; }
+.opening h1 { font-family:Georgia,serif; font-size:clamp(3.12rem,6.2vw,6.15rem); line-height:.86; letter-spacing:-.066em; margin:0 0 .32em; }
+.opening-copy>p:not(.section-label) { color:#eee0f0; max-width:30ch; margin:0 0 1.2rem; font-size:clamp(.97rem,1.7vw,1.13rem); }
+.action { min-height:44px; display:inline-flex; align-items:center; justify-content:space-between; gap:.65em; padding:8px 13px; color:#211a29; background:var(--game-color,#f6dfa2); border:1px solid #211a29; border-radius:8px; text-decoration:none; font-weight:800; line-height:1.2; }
+.action:hover { filter:brightness(1.07); }
+.primary { background:#f6dfa2; }
+.browse { display:inline-flex; align-items:center; gap:7px; min-height:44px; margin-left:12px; color:inherit; text-underline-offset:.21em; font-weight:650; }
+.featured { min-width:0; margin:0; overflow:hidden; border:1px solid #6c5e7b; border-radius:12px; background:#332640; }
+.featured img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.featured figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 18px; padding:10px 16px; }
+.featured figcaption span { color:#f5e1bb; }
+.today { margin-top:18px; display:grid; grid-template-columns:minmax(10rem,1fr) minmax(0,1.7fr) auto; align-items:center; gap:12px 26px; padding:clamp(16px,2.1vw,25px); background:#edc7c1; border:1px solid #9c665e; border-radius:12px; }
+.today h2 { margin:0; font-size:clamp(1.7rem,3.4vw,2.55rem); }
+.today>p { margin:0; }
+.today .section-label { color:#6c3440; margin-bottom:4px; }
+.today-actions,.wallet-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; }
+.today-actions a,.wallet-actions a { min-height:44px; display:inline-flex; align-items:center; gap:.3rem; font-weight:750; text-underline-offset:3px; }
+.catalogue { margin:clamp(34px,6vw,70px) 0; }
+.anchor { height:0; }
+.catalogue-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 18px; margin-bottom:14px; }
+.catalogue-heading h2 { margin:0; font-family:Georgia,serif; font-size:clamp(2rem,4.7vw,4rem); letter-spacing:-.05em; }
+.catalogue-heading p { margin:0; color:#5b5059; font-size:.91rem; }
+.filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.filters[hidden],.cabinet[hidden] { display:none; }
+.filters button { background:#faf3e8; color:#211a29; border:1px solid #8c817e; border-radius:24px; min-height:44px; padding:8px 13px; }
+.filters button[aria-pressed="true"] { background:#30243b; color:#fff6e7; border-color:#30243b; }
+.filters button:hover { box-shadow:none; transform:none; border-color:#30243b; }
+.game-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2vw,22px); }
+.cabinet { min-width:0; display:flex; flex-direction:column; overflow:hidden; background:#fff9ef; border:1px solid #aa9c91; border-radius:12px; }
+.cabinet-art { display:block; overflow:hidden; background:var(--game-color); aspect-ratio:16/9; }
+.cabinet-art img { display:block; width:100%; height:100%; object-fit:cover; }
+.cabinet-copy { flex:1; display:flex; flex-direction:column; padding:clamp(12px,1.55vw,20px); }
+.kind { margin:0 0 5px; color:#5c475e; font-weight:750; font-size:.77rem; line-height:1.35; }
+.cabinet h3 { font-family:Georgia,serif; font-size:clamp(1.48rem,2.5vw,2.45rem); margin:0 0 .28em; }
+.description { font-size:.95rem; line-height:1.43; margin:0 0 .8rem; }
+.entry { color:#544654; font-size:.82rem; font-weight:650; margin:auto 0 .65rem; line-height:1.32; padding-top:.28rem; }
+.cabinet-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; }
+.cabinet-actions .action { font-size:.9rem; }
+.game-secondary { display:inline-flex; align-items:center; min-height:44px; font-size:.89rem; text-underline-offset:3px; }
+.wallet-strip { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px 24px; padding:clamp(18px,3vw,34px); background:#d9cbed; border:1px solid #9b83ac; border-radius:14px; }
+.wallet-strip h2 { margin:0 0 8px; font-size:clamp(1.65rem,3.4vw,2.65rem); }
+.wallet-strip p { margin:0; }
+.wallet-prices { flex-basis:100%; border-top:1px solid #a792b3; padding-top:8px; }
+.wallet-prices summary { width:fit-content; min-height:44px; align-content:center; font-weight:800; cursor:pointer; }
+.price-lists { display:grid; gap:15px; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); padding:6px 0; }
+.price-lists>div { background:#f4ebfb; border-radius:8px; padding:14px; }
+.price-lists h3 { font-size:1.1rem; }
+.price-lists dl { margin:6px 0 8px; }
+.price-lists dl>div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 10px; border-bottom:1px solid #bdaaca; padding:5px 0; }
+.price-lists dd { margin:0; font-weight:750; }
+.price-lists p { font-size:.85rem; }
+.elsewhere { color:#544654; margin:25px 0 0; }
+@media (max-width:960px) { .game-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .today { grid-template-columns:auto 1fr; } .today-actions { grid-column:2; } }
+@media (max-width:720px) { .opening { grid-template-columns:minmax(0,1fr); } .opening h1 br { display:none; } .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:480px) { .opening { border-radius:14px; } .opening h1 { font-size:clamp(2.62rem,10vw,3.16rem); } .opening h1 br { display:initial; } .featured img { aspect-ratio:2/1; } .opening-copy>p { margin-bottom:.8rem; } .browse { margin-left:0; display:flex; width:fit-content; } .today { grid-template-columns:1fr; gap:8px; } .today-actions { grid-column:auto; } .game-grid { grid-template-columns:1fr; } }
 </style>
