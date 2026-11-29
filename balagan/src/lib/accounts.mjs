@@ -11,7 +11,8 @@ const hosts = Object.freeze({
   barara: 'bar.ara.balagan.live',
   'air-death': 'air-death.balagan.live',
   'echo-deep': 'echo-deep.balagan.live',
-  'parcel-float': 'parcel-fly.balagan.live'
+  'parcel-float': 'parcel-fly.balagan.live',
+  'mosslight-cove': 'mosslight-cove.balagan.live'
 });
 
 function hex(bytes) {

@@ -223,3 +223,22 @@ test('the private arcade wallet charges once and grants only verified, distinct 
  assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:10,amount:5});
  assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:15,amount:5});
 });
+
+test('Mosslight charges one pass and credits each eligible find once',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t);
+ const userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'cove','fixture',0);
+ const call=(path,body={})=>wallet.fetch(new Request('https://wallet.internal'+path,{
+  method:'POST',body:JSON.stringify({game:'mosslight-cove',userId,runId,...body})
+ }),{DB:db});
+ assert.equal((await call('/cove-reward',{loot:'coin'})).status,409);
+ assert.deepEqual(await (await call('/entry')).json(),{balance:0,cost:10});
+ assert.deepEqual(await (await call('/entry')).json(),{balance:0,cost:10});
+ await call('/cove-reward',{loot:'coin'});
+ await call('/cove-reward',{loot:'coin'});
+ await call('/cove-reward',{loot:'silver'});
+ assert.equal((await call('/cove-reward',{loot:'invalid'})).status,400);
+ assert.deepEqual(await (await call('/cove-reward',{loot:'gold'})).json(),{amount:25});
+ assert.deepEqual(await (await call('/balance')).json(),{balance:40});
+});
