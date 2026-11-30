@@ -15,12 +15,12 @@
  let locale = language(cookie()) ?? preferred() ?? 'en';
  let dictionary = {}, serial = 0, frame = 0;
  const normalize = text => text.trim().replace(/\s+/g, ' ');
- const lookup = key => Object.hasOwn(dictionary,key) ? dictionary[key] : key;
  let numericPatterns = new Map(), numberTemplates = new Map();
  const digits = /[0-9]+/g;
  const signature = text => text.replace(digits,'#');
  function localize(text) {
   if (Object.hasOwn(dictionary,text)) return dictionary[text];
+  if (text.startsWith('· ')) return '· ' + localize(text.slice(2));
   if (text.includes(' · ')) return text.split(' · ').map(localize).join(' · ');
   if (!/[0-9]/.test(text)) return text;
   const shape = signature(text);
@@ -45,7 +45,7 @@
   for (const [property,attribute] of Object.entries(keys)) {
    const key = element.getAttribute(attribute);
    if (!key) continue;
-   const value = lookup(key).replaceAll('{count}', () => {
+   const value = localize(key).replaceAll('{count}', () => {
     const count = element.dataset.l10nCount;
     return count != null && Number.isFinite(Number(count)) ? new Intl.NumberFormat(locale).format(Number(count)) : '{count}';
    });
@@ -110,10 +110,10 @@
    const shared = location.hostname === 'balagan.live' || location.hostname.endsWith('.balagan.live');
    document.cookie = 'balagan_locale=' + target + '; Path=/; SameSite=Lax; Secure; Max-Age=31536000' + (shared ? '; Domain=balagan.live' : '');
   }
-  const [curated,expanded] = target === 'en' ? [{},{}] : await Promise.all([dictionaryFor(target),dictionaryFor('ui/' + target)]);
+  const translated = target === 'en' ? {} : await dictionaryFor(target);
   if (serial !== request) return;
   locale = target;
-  dictionary = {...expanded,...curated};
+  dictionary = translated;
   numericPatterns = new Map();
   numberTemplates = new Map();
   if (target !== 'en') for (const [source,translation] of Object.entries(dictionary)) {

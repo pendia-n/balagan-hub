@@ -132,8 +132,8 @@ const games = [
     <details class="wallet-prices">
       <summary data-l10n="View token prices">View token prices</summary>
       <div class="price-lists">
-        <div><h3 data-l10n="One-time packs">One-time packs</h3><dl>{packs.map(offer => <div><dt>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}</dl><p>Pack tokens stay until spent.</p></div>
-        <div><h3 data-l10n="Monthly refills">Monthly refills</h3><dl>{memberships.map(offer => <div><dt>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} {offer.interval === 'month' ? 'monthly' : offer.count === 2 ? 'every two years' : 'yearly'}</dd></div>)}</dl><p>Unused subscription and daily tokens reset at their next refill.</p></div>
+        <div><h3 data-l10n="One-time packs">One-time packs</h3><dl>{packs.map(offer => <div><dt data-l10n="{count} tokens" data-l10n-count={offer.tokens}>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}</dl><p>Pack tokens stay until spent.</p></div>
+        <div><h3 data-l10n="Monthly refills">Monthly refills</h3><dl>{memberships.map(offer => <div><dt data-l10n="{count} tokens/month" data-l10n-count={offer.tokens}>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} <span>{offer.interval === 'month' ? 'monthly' : offer.count === 2 ? 'every two years' : 'yearly'}</span></dd></div>)}</dl><p>Unused subscription and daily tokens reset at their next refill.</p></div>
       </div>
     </details>
   </section>
@@ -163,6 +163,7 @@ const games = [
     const selectFragment = () => choose(location.hash === '#solo' ? 'solo' : 'all');
     selectFragment();
     window.addEventListener('hashchange', selectFragment);
+    document.addEventListener('balagan-language', () => choose(selected));
   }
 </script>
 
