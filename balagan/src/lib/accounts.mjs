@@ -13,6 +13,7 @@ const hosts = Object.freeze({
   'echo-deep': 'echo-deep.balagan.live',
   'parcel-float': 'parcel-fly.balagan.live',
   'comfort-foods': 'comfor-eat.balagan.live',
+  'all-ways-luck': 'allways-luck.balagan.live',
   'organic-telegram': 'no-telegram.balagan.live',
   'word-magic': 'word-spell.balagan.live',
   'pair-us': 'pair-us.balagan.live',

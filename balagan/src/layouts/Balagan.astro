@@ -7,9 +7,9 @@ const { title = 'Balagan', variant } = Astro.props;
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{title}</title>
   <link rel="icon" href="/favicon.ico?v=brand-1" type="image/x-icon">
-</head>
+<script is:inline src="/locale.js" defer></script></head>
 <body class:list={[variant === 'arcade' && 'arcade-home']}>
-<header><nav><a class="brand" href="/"><img src="/media/balagan-logo.svg" alt="" width="44" height="44">Balagan</a><div><a href="/#games">Games</a><a href="/earn">Earn tokens</a><a href="/wallet">Wallet</a><a href="/account">Account</a></div></nav></header>
+<header><nav data-language-switch><a class="brand" href="/"><img src="/media/balagan-logo.svg" alt="" width="44" height="44">Balagan</a><div><a href="/#games" data-l10n="Games">Games</a><a href="/earn" data-l10n="Earn tokens">Earn tokens</a><a href="/wallet" data-l10n="Wallet">Wallet</a><a href="/account" data-l10n="Account">Account</a></div></nav></header>
 <main><slot /></main>
 <footer>Balagan · Browser games and pitches.</footer>
 </body>
@@ -52,4 +52,5 @@ button,.button{border-radius:8px;transition:transform .15s,box-shadow .15s}
 button:hover,.button:hover{transform:translateY(-2px)}
 .panel{border-radius:12px}
 @media(prefers-reduced-motion:reduce){button,.button{transition:none}}
+nav[data-language-switch]{flex-wrap:wrap;gap:.48rem}
 </style>

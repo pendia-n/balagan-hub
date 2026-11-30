@@ -1,6 +1,6 @@
 import { dailyCredit } from './free-credits.mjs';
 
-const prices = Object.freeze({ wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10 });
+const prices = Object.freeze({ wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10 });
 export const pitchPrice = 30;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
@@ -32,10 +32,10 @@ export async function reserveEntry(db, {userId, game, roundId}, now=timestamp())
     )
     INSERT INTO game_entries (id,user_id,game,round_id,cost,free_day,state,created_at)
     SELECT ?,?,?,?,cost,day,'reserved',? FROM eligible
-    WHERE cost=0 OR cost<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`))
+    WHERE cost=0 OR ?<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`))
     ON CONFLICT(user_id,game,round_id) DO NOTHING
   `).bind(free,free,userId,game,free,prices[game],
-    id,userId,game,roundId,now,userId,now,now);
+    id,userId,game,roundId,now,game==='all-ways-luck'?15:prices[game],userId,now,now);
   await db.batch([dailyCredit(db,userId,now),reserve,allocateTokens(db,userId,id,now)]);
   return db.prepare('SELECT id,state,cost,free_day FROM game_entries WHERE user_id=? AND game=? AND round_id=?')
     .bind(userId,game,roundId).first();

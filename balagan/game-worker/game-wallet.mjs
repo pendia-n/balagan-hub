@@ -11,7 +11,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -59,6 +59,41 @@ export default {
         .bind(key,now,game,userId,runId).run();
       const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry'},409);
+    }
+    if (path.startsWith('/luck-')) {
+      if (game !== 'all-ways-luck') return response({error:'game'},400);
+      if (path === '/luck-hold') {
+        const entry=await reserveEntry(DB,{userId,game,roundId:runId},now);
+        return entry?.state==='reserved' ? response({ok:true}) : response({error:'balance'},402);
+      }
+      const entry=await DB.prepare('SELECT id,state FROM game_entries WHERE game=? AND user_id=? AND round_id=?')
+        .bind(game,userId,runId).first();
+      if(!entry)return response({error:'entry'},409);
+      if(path==='/luck-reward'){
+        if(entry.state!=='released'||!Number.isSafeInteger(milestone)||milestone<1)return response({error:'milestone'},409);
+        await DB.prepare('INSERT OR IGNORE INTO token_grants VALUES (?,?,10,NULL,?)')
+          .bind('luck:'+runId+':'+milestone+':'+userId,userId,now).run();
+        return response({amount:10});
+      }
+      const charge=info.charge;
+      if(![0,5,10].includes(charge))return response({error:'charge'},400);
+      if(entry.state!=='reserved')return response({ok:true});
+      if(!charge){
+        await settleRound(DB,game,runId,'released',userId);
+        return response({ok:true});
+      }
+      const rank=`WITH ranked AS (
+        SELECT a.grant_id, a.amount, COALESCE(sum(a.amount) OVER (ORDER BY a.grant_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),0) AS prior
+        FROM token_allocations a JOIN game_entries e ON e.id=a.entry_id WHERE e.id=? AND e.state='reserved'
+      )`;
+      await DB.batch([
+        DB.prepare(rank+` DELETE FROM token_allocations WHERE entry_id=? AND grant_id IN (SELECT grant_id FROM ranked WHERE prior>=?)`)
+          .bind(entry.id,entry.id,charge),
+        DB.prepare(rank+` UPDATE token_allocations SET amount=(SELECT min(amount,?-prior) FROM ranked WHERE grant_id=token_allocations.grant_id)
+          WHERE entry_id=? AND grant_id IN (SELECT grant_id FROM ranked)`).bind(entry.id,charge,entry.id),
+        DB.prepare("UPDATE game_entries SET cost=?,state='spent' WHERE id=? AND state='reserved'").bind(charge,entry.id),
+      ]);
+      return response({ok:true});
     }
     if (path === '/word-reward') {
       const awards = {20:5,60:15,80:30,100:80};
