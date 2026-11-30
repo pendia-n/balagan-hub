@@ -11,4 +11,7 @@ const entries = await Promise.all(
 const source = await readFile(output,'utf8');
 const marker = 'const embedded = null;';
 if (!source.includes(marker)) throw new Error('Shared language catalog insertion point is missing.');
-await writeFile(output,source.replace(marker,() => 'const embedded = ' + JSON.stringify(Object.fromEntries(entries)) + ';'));
+const script = source.replace(marker,() => 'const embedded = ' + JSON.stringify(Object.fromEntries(entries)) + ';');
+// A classic script can inherit the embedding game's document encoding.
+const ascii = script.replace(/[^\x00-\x7f]/g, character => '\\u' + character.charCodeAt(0).toString(16).padStart(4,'0'));
+await writeFile(output,ascii);
