@@ -58,7 +58,7 @@
   "Delivered": "已送達",
   "Stamina": "耐力",
   "Package delivered": "包裹已送達",
-  "Time ran out": "時間到",
+  "Time ran out": "時間到了",
   "Explore free": "免費探索",
   "Exit to another island": "離開並前往另一座島",
   "Create room": "建立房間",
@@ -134,5 +134,16 @@
   "Paint your piece in secret. Reveal what everyone made together.": "秘密繪製自己的部分，再一同揭曉大家的作品。",
   "Free party game for 4–32 people.": "適合 4–32 人的免費派對遊戲。",
   "15-token balance to start · Earn on a streak": "餘額需達 15 枚代幣 · 連勝可獲獎",
-  "One free delivery · Endless costs 10 tokens": "免費派送一次 · 無限模式需 10 枚代幣"
+  "One free delivery · Endless costs 10 tokens": "免費派送一次 · 無限模式需 10 枚代幣",
+  "Resume endless run": "繼續無盡模式",
+  "Run ended": "挑戰結束",
+  "Back to dispatch": "返回派送站",
+  "Create a song ↗": "創作一首歌 ↗",
+  "Invite your people": "邀請親友",
+  "Collect the replies": "收集回覆",
+  "Hear it together": "一起聆聽",
+  "Choose an occasion and send each person a prompt in your group chat or in person.": "選個場合，在群聊或當面給每人一個題目。",
+  "The host pays once and enters everyone’s answers.": "發起人支付一次費用，再輸入所有人的答案。",
+  "Those ideas become a short song with its own cover.": "這些點子會變成一首有專屬封面的短歌。",
+  "Create together, from two to eight people.": "兩到八人一起創作。"
 }
