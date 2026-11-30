@@ -8,17 +8,23 @@ const cards = Object.entries(offers).filter(([,offer]) => offer.group === group 
  (kind === 'all' || Boolean(offer.interval) === (kind === 'subscription')));
 ---
 <div class="offer-grid">
-  {cards.map(([id,offer]) => <section class="panel">
-    <h3>{offer.name}</h3>
+  {cards.map(([id,offer]) => {
+    const billing = !offer.interval ? 'One payment'
+      : offer.interval === 'month' ? 'Bills monthly'
+      : offer.count === 1 ? 'Bills every year' : 'Bills every two years';
+    const action = offer.interval ? 'Subscribe' : 'Buy once';
+    const heading = !offer.interval && offer.tokens ? '{count} tokens' : offer.name;
+    return <section class="panel">
+    <h3 data-l10n={heading} data-l10n-count={offer.tokens}>{offer.name}</h3>
     <strong>{money(offer.cents)}</strong>
-    <p>{offer.interval ? offer.interval === 'month' ? 'Bills monthly' : 'Bills every ' + (offer.count === 1 ? 'year' : 'two years') : 'One payment'}</p>
-    {offer.tokens && offer.interval && <p>{offer.tokens} tokens each month. Subscription tokens reset monthly.</p>}
-    {noVoluntaryRefund.has(id) && <small>No voluntary refunds. Statutory rights apply.</small>}
-    {id === 'wallet-monthly' && <small>Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.</small>}
-    {enabled && <form method="post" action={'/api/checkout?offer='+id}><button>{offer.interval ? 'Subscribe' : 'Buy once'}</button></form>}
-  </section>)}
+    <p data-l10n={billing}>{billing}</p>
+    {offer.tokens && offer.interval && <p data-l10n="{count} tokens each month. Subscription tokens reset monthly." data-l10n-count={offer.tokens}>{offer.tokens} tokens each month. Subscription tokens reset monthly.</p>}
+    {noVoluntaryRefund.has(id) && <small data-l10n="No voluntary refunds. Statutory rights apply.">No voluntary refunds. Statutory rights apply.</small>}
+    {id === 'wallet-monthly' && <small data-l10n="Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.">Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.</small>}
+    {enabled && <form method="post" action={'/api/checkout?offer='+id}><button data-l10n={action}>{action}</button></form>}
+  </section>})}
 </div>
-{!enabled && <p>Checkout is temporarily unavailable.</p>}
+{!enabled && <p data-l10n="Checkout is temporarily unavailable.">Checkout is temporarily unavailable.</p>}
 <style>
 .offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
 .offer-grid strong{font-size:26px}.offer-grid p{margin:8px 0}.offer-grid h3{font-size:24px}

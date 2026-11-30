@@ -11,7 +11,10 @@
   for(const element of elements()){
    for(const [attribute,key] of [['textContent',element.dataset.l10n],['placeholder',element.dataset.l10nPlaceholder],['aria-label',element.dataset.l10nLabel]]){
     if(!key)continue;
-    const value=dictionary[key]??key;
+    const value=(dictionary[key]??key).replaceAll('{count}',()=>{
+     const count=Number(element.dataset.l10nCount);
+     return Number.isFinite(count)?new Intl.NumberFormat(locale).format(count):'{count}';
+    });
     if(attribute==='textContent'){if(element.textContent!==value)element.textContent=value;}
     else if(element.getAttribute(attribute)!==value)element.setAttribute(attribute,value);
    }
@@ -47,7 +50,7 @@
  let frame=0;
  new MutationObserver(()=>{
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;mount();});
- }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-l10n','data-l10n-label','data-l10n-placeholder']});
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-l10n','data-l10n-label','data-l10n-placeholder','data-l10n-count']});
  mount();
  window.balaganText=key=>dictionary[key]??key;
  void choose(locale,false);
