@@ -106,7 +106,7 @@ const games = [
       {modes.map(([id, label]) => <button type="button" data-filter={id} aria-pressed={id === 'all'} data-l10n={label}>{label}</button>)}
     </div>
     <div class="game-grid">
-      {[...games.filter(game => !['wemember', 'sorriest', 'barara'].includes(game.id)), ...games.filter(game => ['wemember', 'sorriest', 'barara'].includes(game.id))].map(game => (
+      {[...games.filter(game => !['wemember', 'sorriest', 'barara'].includes(game.id)), ...['wemember', 'sorriest', 'barara'].flatMap(id => games.filter(game => game.id === id))].map(game => (
         <article class="cabinet" id={game.id} data-game={game.modes.join(' ')} style={{'--game-color':game.color}}>
           <a class:list={['cabinet-art', game.art.endsWith('.svg') && 'cabinet-logo']} href={game.href} aria-label={game.action + ' — ' + game.name} tabindex="-1">
             <img src={game.art} width="1020" height="576" alt="" loading="lazy" decoding="async" />
