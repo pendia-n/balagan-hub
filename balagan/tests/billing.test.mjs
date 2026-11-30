@@ -280,3 +280,16 @@ test('Word Magic requires a paid run and settles each reward tier once',async t=
  assert.equal((await call('word-reward',99)).status,400);
  assert.deepEqual(await (await call('balance')).json(),{balance:145});
 });
+
+test('Comfort Foods credits a qualifying receipt only once',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t),userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'comfort-cook','fixture',0);
+ const call=(game,path)=>wallet.fetch(new Request('https://wallet.internal/'+path,{
+  method:'POST',body:JSON.stringify({game,userId,runId})
+ }),{DB:db});
+ assert.equal((await call('word-magic','cooking-reward')).status,400);
+ assert.deepEqual(await(await call('comfort-foods','cooking-reward')).json(),{amount:5});
+ assert.deepEqual(await(await call('comfort-foods','cooking-reward')).json(),{amount:5});
+ assert.equal(sql.prepare('SELECT sum(amount) total FROM token_grants').get().total,5);
+});

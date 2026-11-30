@@ -11,7 +11,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -39,6 +39,14 @@ export default {
       await refill(DB,userId,now);
       const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
       return entry && entry.state !== 'released' ? response({cost:entry.cost}) : response({error:'balance'},402);
+    }
+    if (path === '/cooking-reward') {
+      if (game !== 'comfort-foods') return response({error:'game'},400);
+      const key = 'cooking-reward:' + runId + ':' + userId;
+      await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,5,NULL,? FROM users WHERE id=?`).bind(key,now,userId).run();
+      return await DB.prepare('SELECT 1 FROM token_grants WHERE id=?').bind(key).first()
+        ? response({amount:5}) : response({error:'grant'},409);
     }
     if (path === '/word-reward') {
       const awards = {20:5,60:15,80:30,100:80};
