@@ -1,5 +1,6 @@
 (() => {
  const origin = new URL(document.currentScript.src).origin;
+ const embedded = null;
  const locales = {en:'English','zh-Hant':'中文（繁體）',es:'Español',pt:'Português',fr:'Français',ko:'한국어',ja:'日本語',de:'Deutsch'};
  const language = key => Object.hasOwn(locales,key) ? key : null;
  const preferred = () => (navigator.languages ?? []).map(tag => tag.split('-')[0]).map(tag => tag === 'zh' ? 'zh-Hant' : tag).find(language);
@@ -110,7 +111,7 @@
    const shared = location.hostname === 'balagan.live' || location.hostname.endsWith('.balagan.live');
    document.cookie = 'balagan_locale=' + target + '; Path=/; SameSite=Lax; Secure; Max-Age=31536000' + (shared ? '; Domain=balagan.live' : '');
   }
-  const translated = target === 'en' ? {} : await dictionaryFor(target);
+  const translated = target === 'en' ? {} : embedded?.[target] ?? await dictionaryFor(target);
   if (serial !== request) return;
   locale = target;
   dictionary = translated;
