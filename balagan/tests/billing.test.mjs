@@ -261,3 +261,22 @@ test('scheduled arcade fees and rewards settle once',async t=>{
  assert.deepEqual(await (await call('social-reward',{game:'height-lego',amount:15})).json(),{amount:15});
  assert.deepEqual(await (await call('balance')).json(),{balance:45});
 });
+
+test('Word Magic requires a paid run and settles each reward tier once',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t),userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'mage','fixture',0);
+ sql.prepare('INSERT INTO token_grants(id,user_id,amount,created_at) VALUES(?,?,?,?)').run('staff-test',userId,20,0);
+ const call=(path,milestone)=>wallet.fetch(new Request('https://wallet.internal/'+path,{
+  method:'POST',body:JSON.stringify({game:'word-magic',userId,runId,milestone})
+ }),{DB:db});
+ assert.equal((await call('word-reward',20)).status,409);
+ assert.equal((await (await call('entry')).json()).cost,15);
+ assert.equal((await (await call('entry')).json()).cost,15);
+ for(const [level,amount] of [[20,5],[60,15],[80,30],[100,80]]){
+  assert.deepEqual(await (await call('word-reward',level)).json(),{amount});
+  assert.deepEqual(await (await call('word-reward',level)).json(),{amount});
+ }
+ assert.equal((await call('word-reward',99)).status,400);
+ assert.deepEqual(await (await call('balance')).json(),{balance:145});
+});
