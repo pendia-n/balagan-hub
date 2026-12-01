@@ -21,7 +21,7 @@ const cards = Object.entries(offers).filter(([,offer]) => offer.group === group 
     {offer.tokens && offer.interval && <p data-l10n="{count} tokens each month. Subscription tokens reset monthly." data-l10n-count={offer.tokens}>{offer.tokens} tokens each month. Subscription tokens reset monthly.</p>}
     {noVoluntaryRefund.has(id) && <small data-l10n="No voluntary refunds. Statutory rights apply.">No voluntary refunds. Statutory rights apply.</small>}
     {id === 'wallet-monthly' && <small data-l10n="Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.">Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.</small>}
-    {enabled && <form method="post" action={'/api/checkout?offer='+id}><button data-l10n={action}>{action}</button></form>}
+    {enabled && <form data-astro-reload method="post" action={'/api/checkout?offer='+id}><button data-l10n={action}>{action}</button></form>}
   </section>})}
 </div>
 {!enabled && <p data-l10n="Checkout is temporarily unavailable.">Checkout is temporarily unavailable.</p>}

@@ -25,7 +25,7 @@ const errors = new Map([
   {mode === 'register' && <p class="notice">Start with 25 free tokens. From the next refill, get 10 free tokens each day at 00:05 UTC+3.</p>}
   <div class="panel auth-panel">
     {code && errors.has(code) && <p class="notice" role="alert">{errors.get(code)}</p>}
-    <form method="post" action="/api/account">
+    <form data-astro-reload method="post" action="/api/account">
       <input type="hidden" name="mode" value={mode}>
       {info && Object.entries(info).map(([name,value]) => <input type="hidden" name={name} value={value}>)}
       <label for="username">Username</label>

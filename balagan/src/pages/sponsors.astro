@@ -53,7 +53,7 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 <p>{row.format==='image'?'The first image is your cover.':'Use an H.264 MP4, up to 64 MiB.'}</p>
 <div class="creative-preview" aria-live="polite"></div><button>Submit ad for review</button></form>}
 </article>)}
-{member&&<form method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the ad train across Balagan games</label><button>Save preference</button></form>}
+{member&&<form data-astro-reload method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the ad train across Balagan games</label><button>Save preference</button></form>}
 </section>}
 </Layout>
 <script>
