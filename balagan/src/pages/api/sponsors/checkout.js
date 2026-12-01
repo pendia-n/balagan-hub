@@ -13,13 +13,13 @@ export async function POST({request,url,cookies}){
  const db=bindings.DB,owner=actor.user.id,cents=rates[format][hours]*100;
  if(format==='video'&&!await plan(db,owner))return new Response('Video ads require an active Balagan subscription.',{status:403});
  const selected=await db.prepare("SELECT id FROM ad_campaigns WHERE owner=? AND format=? AND hours=? AND state IN ('paid_draft','paid_review','changes','queued') LIMIT 1").bind(owner,format,hours).first();
- if(selected)return Response.redirect(url.origin+'/ads#my-ads',303);
+ if(selected)return Response.redirect(url.origin+'/ads#bookings',303);
  const pending=await db.prepare("SELECT session FROM ad_campaigns WHERE owner=? AND format=? AND hours=? AND state='checkout' AND session IS NOT NULL AND created>unixepoch()-1860 ORDER BY created DESC LIMIT 1").bind(owner,format,hours).first();
  if(pending){
   try{
    const previous=await stripe(bindings.STRIPE_SECRET_KEY,'checkout/sessions/'+pending.session);
    if(previous.status==='open'&&previous.url)return Response.redirect(previous.url,303);
-   if(previous.status==='complete')return Response.redirect(url.origin+'/ads?checkout=returned#my-ads',303);
+   if(previous.status==='complete')return Response.redirect(url.origin+'/ads?checkout=returned#bookings',303);
   }catch{return Response.redirect(url.origin+'/ads?checkout=failed',303);}
  }
  const id=crypto.randomUUID();
@@ -29,7 +29,7 @@ export async function POST({request,url,cookies}){
  params.set('metadata[app]','balagan-sponsor');
  params.set('payment_intent_data[metadata][app]','balagan-sponsor');
  params.set('expires_at',String(Math.floor(Date.now()/1000)+1860));
- params.set('success_url',url.origin+'/ads?checkout=returned#my-ads');
+ params.set('success_url',url.origin+'/ads?checkout=returned#bookings');
  params.set('cancel_url',url.origin+'/ads?selected='+format+'-'+hours+(format==='image'?'&pick=image':'')+'#packages');
  try{
   const session=await stripe(bindings.STRIPE_SECRET_KEY,'checkout/sessions',params,'ad-'+id);
