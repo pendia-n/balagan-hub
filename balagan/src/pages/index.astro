@@ -144,6 +144,7 @@ const games = [
 </Balagan>
 
 <script>
+document.addEventListener('astro:page-load', () => {
   const filters = document.querySelector<HTMLElement>('[data-filters]');
   const cards = [...document.querySelectorAll<HTMLElement>('[data-game]')];
   const choices = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
@@ -165,9 +166,12 @@ const games = [
     for (const choice of choices) choice.addEventListener('click', () => choose(choice.dataset.filter ?? 'all'));
     const selectFragment = () => choose(location.hash === '#solo' ? 'solo' : 'all');
     selectFragment();
-    window.addEventListener('hashchange', selectFragment);
-    document.addEventListener('balagan-language', () => choose(selected));
+    const listeners = new AbortController();
+    window.addEventListener('hashchange', selectFragment, { signal: listeners.signal });
+    document.addEventListener('balagan-language', () => choose(selected), { signal: listeners.signal });
+    document.addEventListener('astro:before-swap', () => listeners.abort(), { once: true });
   }
+});
 </script>
 
 <style>

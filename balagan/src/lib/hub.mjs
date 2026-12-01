@@ -14,7 +14,7 @@ export function handoff(query) {
   return { game, challenge, state };
 }
 export function handoffPath(info) {
-  if(info?.ad)return '/ads?selected='+encodeURIComponent(info.ad)+'#packages';
+  if(info?.ad)return '/ads?selected='+encodeURIComponent(info.ad)+(info.ad.startsWith('image-')?'&pick=image':'')+'#packages';
   return info ? '/api/authorize?' + new URLSearchParams(info) : '/account';
 }
 export async function signedIn(cookies) {

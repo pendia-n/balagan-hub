@@ -1,9 +1,9 @@
 (() => {
  const hub='https://balagan.live', host=location.hostname;
  if(!host.endsWith('.balagan.live') && host!=='balagan.live') return;
- if(['bar.ara','wemember','sorriest'].some(name=>host===name+'.balagan.live')) return;
+ if(['bar.ara','wemember','sorriest','comfor-eat'].some(name=>host===name+'.balagan.live')) return;
  const aggressive=['allways-luck','word-spell','echo-deep','air-death','no-telegram','weight-crack','height-lego','pair-us'];
- const track=aggressive.some(name=>host===name+'.balagan.live')?'rock': /^(tiny-roamy|slow-vill|drift-in|parcel-fly|comfor-eat)\./.test(host)?'winning':'cove';
+ const track=aggressive.some(name=>host===name+'.balagan.live')?'rock': /^(tiny-roamy|slow-vill|drift-in|parcel-fly)\./.test(host)?'winning':'cove';
  const audio=new Audio(hub+'/api/music/'+track);audio.loop=true;audio.volume=.35;audio.preload='none';
  const cookie='balagan_music';
  const muted=()=>document.cookie.split('; ').includes(cookie+'=off');
@@ -23,12 +23,14 @@
   }
  }
  const positionKey='balagan:music:'+track;
- const resume=Number(sessionStorage.getItem(positionKey)||0);
+ let resume=0;
+ try { resume=Number(sessionStorage.getItem(positionKey)||0); } catch {}
  audio.addEventListener('loadedmetadata',()=>{if(resume>0&&Number.isFinite(audio.duration))audio.currentTime=resume%audio.duration;},{once:true});
  function sync(){
-  button.removeAttribute('data-l10n');
-  button.textContent=muted()?'Music off':audio.paused?'Play music':'Music on';
-  button.setAttribute('aria-pressed',String(!audio.paused));
+  const playing=!audio.paused&&audio.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA;
+  button.dataset.l10n=muted()?'Music off':playing?'Music on':'Play music';
+  button.textContent=window.balaganText?.(button.dataset.l10n)??button.dataset.l10n;
+  button.setAttribute('aria-pressed',String(playing));
  }
  function play(){if(!muted()&&!document.hidden)void audio.play().catch(sync);}
  button.addEventListener('click',()=>{
@@ -42,9 +44,9 @@
  }
  document.addEventListener('pointerdown',activate,{passive:true});
  document.addEventListener('keydown',activate);
- audio.addEventListener('playing',sync);audio.addEventListener('pause',sync);
+ audio.addEventListener('playing',sync);audio.addEventListener('pause',sync);audio.addEventListener('waiting',sync);audio.addEventListener('error',sync);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else play();});
- window.addEventListener('pagehide',()=>{sessionStorage.setItem(positionKey,String(audio.currentTime));audio.pause();});
+ window.addEventListener('pagehide',()=>{try { sessionStorage.setItem(positionKey,String(audio.currentTime)); } catch {} audio.pause();});
  window.addEventListener('pageshow',play);
  sync();play();
 })();

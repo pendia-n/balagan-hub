@@ -1,4 +1,5 @@
 (() => {
+ if(window.balaganText) return;
  if(window.top===window){const sponsor=document.createElement('script');sponsor.src='https://balagan.live/sponsor-loader.js';sponsor.defer=true;document.head.append(sponsor);const music=document.createElement('script');music.src='https://balagan.live/music.js';music.defer=true;document.head.append(music)}
 
  const origin = new URL(document.currentScript.src).origin;
@@ -182,6 +183,12 @@
  }).observe(document.documentElement,{
   subtree:true,childList:true,characterData:true,attributes:true,
   attributeFilter:[...Object.values(keys),'data-l10n-count',...autoAttributes]
+ });
+ document.addEventListener('astro:after-swap', () => {
+  document.documentElement.lang = locale;
+  mount();
+  visit(document.head);
+  visit(document.body);
  });
  mount();
  void choose(locale,false);

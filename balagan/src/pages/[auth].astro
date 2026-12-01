@@ -43,6 +43,7 @@ const errors = new Map([
 <script>
 import { validUsername } from '../lib/accounts.mjs';
 
+document.addEventListener('astro:page-load', () => {
 const username = document.querySelector<HTMLInputElement>('#username');
 const usernameStatus = document.getElementById('username-status');
 if (username && usernameStatus) {
@@ -86,6 +87,7 @@ if (password && passwordStatus) {
     }
   });
 }
+});
 </script>
 
 <style>

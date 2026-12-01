@@ -20,8 +20,11 @@ const {results:history}=await bindings.DB.prepare(`
   SELECT id,game,cost AS amount,created_at,'debit' AS direction
   FROM game_entries WHERE user_id=? AND state='spent' AND cost>0
   UNION ALL
-  SELECT id,NULL,amount,created_at,'credit'
-  FROM token_grants WHERE user_id=? AND created_at<=unixepoch()
+  SELECT g.id,CASE WHEN o.id IS NOT NULL THEN 'pack' WHEN g.id GLOB 'sub_*:*' THEN 'membership' END,
+    g.amount,g.created_at,'credit'
+  FROM token_grants g
+  LEFT JOIN checkout_orders o ON o.id=g.id AND o.user_id=g.user_id
+  WHERE g.user_id=? AND g.created_at<=unixepoch()
   ORDER BY created_at DESC,id DESC,direction LIMIT 100
 `).bind(current.user.id,current.user.id).all();
 const games={'all-ways-luck':'All Ways Luck','organic-telegram':'No Telegram City','parcel-float':'Parcel Fly','roamy-reward':'Tiny Roamy','word-magic':'Word Magic'};
@@ -30,9 +33,17 @@ const entryLabel=row=>{
   if(row.direction==='debit')return row.game==='all-ways-luck'?'All Ways Luck · loss':displayGame(row.game)+' · fee';
   if(row.id.startsWith('promo:signup:'))return 'Welcome credit';
   if(row.id.startsWith('promo:daily:'))return 'Daily refill';
+  if(row.game==='pack')return 'Token pack purchase';
+  if(row.game==='membership')return 'Membership refill';
   if(row.id.startsWith('snow-streak:'))return 'Snow Rescue · reward';
   if(row.id.startsWith('roamy-reward:'))return 'Tiny Roamy · reward';
   if(row.id.startsWith('solo-reward:'))return displayGame(row.id.split(':')[1])+' · reward';
+  if(/^(game|social)-reward:/.test(row.id))return displayGame(row.id.split(':')[1])+' · reward';
+  if(row.id.startsWith('delivery-reward:'))return 'No Telegram City · reward';
+  if(row.id.startsWith('word-reward:'))return 'Word Magic · reward';
+  if(row.id.startsWith('cove-reward:'))return 'Mosslight Cove · reward';
+  if(row.id.startsWith('cooking-reward:'))return 'Comfort Foods · reward';
+  if(row.id.startsWith('pitch-month:'))return 'Thiskicks · reward';
   return 'Tokens added';
 };
 ---

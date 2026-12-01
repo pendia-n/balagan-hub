@@ -15,8 +15,10 @@
    if(type==='gallery'||type==='video')f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483640;background:#201827;';
   }
   window.addEventListener('message',onMessage);
+  document.addEventListener('astro:before-swap',close,{once:true});
  }
  frame('image');
+ if(home)document.addEventListener('astro:page-load',()=>{if(!document.querySelector('[data-sponsor-frame=image]'))frame('image');});
  if(home&&location.pathname==='/'){
   try{const source=new URL(document.referrer);if(source.protocol==='https:'&&source.hostname.endsWith('.balagan.live')&&performance.getEntriesByType('navigation')[0]?.type==='navigate')frame('video')}catch{}
  }

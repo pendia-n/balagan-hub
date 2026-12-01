@@ -5,10 +5,10 @@ Balagan is a browser-game hub, a shared account and wallet, and an advertising s
 ## Player and advertiser journeys
 
 - Browse games from the hub. Games with free modes let people evaluate the controls and tone before spending. A Balagan account is used where a game charges tokens, awards tokens, or saves account-linked progress.
-- Check the shared wallet for balances and offers. Use the public [reward guide](https://balagan.live/earn) to compare activity fees and rewards.
+- Check the shared wallet for balances, offers, and the latest 100 credits and settled charges. Use the public [reward guide](https://balagan.live/earn) to compare activity fees and rewards.
 - In Tiny Roamy, open a seeded room, complete daily chores, visit another room, leave a letter, or use tokens to furnish your space. The daily deck ranges from 20 to 56 chores.
 - Buy an ad slot at [Balagan Ads](https://balagan.live/ads). Signed-in users can buy image placements. Video purchases require an active Balagan subscription. The buyer pays in Stripe, adds creative in My Ads, and submits it for review. Purchased time starts when the approved campaign is activated.
-- The image train uses the first uploaded image as the cover and a title up to 35 characters. An ad can carry five images of up to 5 MB each. Video accepts one MP4 up to 180 seconds. Simultaneous active caps are 323 image campaigns and 232 video campaigns. Expired media is removed from R2 by the scheduled cleanup. Sample train navigation is excluded from paid delivery metrics.
+- The image train uses the first uploaded image as the cover and a title up to 35 characters. An ad can carry five images of up to 5 MB each. Video accepts one MP4 up to 180 seconds. Simultaneous active caps are 323 image campaigns and 232 video campaigns. Expired media is removed from R2 by the scheduled cleanup. Empty carriages offer available slots. They have no preview or paid impression.
 
 ## How tokens enter and leave the wallet
 
@@ -24,7 +24,7 @@ Balagan is a browser-game hub, a shared account and wallet, and an advertising s
 
 The wallet spends credits with the earliest expiry first. Within equal expiry it uses grant creation order. Earned and purchased balances remain available for future sessions after the expiring credits are used.
 
-Examples of spending include a 5-token Echo Deep or Parcel Fly run, 20 tokens to enter Sorriest, 30 tokens for a Barara seat, a 30-token Thiskicks pitch after the first free pitch, and Tiny Roamy furnishing upgrades. Examples of earning include 5 tokens per five Parcel Fly routes in a scored run, 10 per 30 All Ways Luck wins in the same run, and 15 for completing a Tiny Roamy daily chore list. Consult the reward guide for the full conditions.
+Examples of spending include a 5-token Echo Deep or Parcel Fly run, 20 tokens to enter Sorriest, 30 tokens for a Barara seat, a 30-token Thiskicks pitch after the first free pitch, and Tiny Roamy furnishing upgrades. Examples of earning include 5 tokens per five Parcel Fly routes in a scored run, 10 per 30 All Ways Luck wins in the same run, with an active balance of at least 15 tokens needed to start and early losses costing 10 or 5 tokens, and 15 for completing a Tiny Roamy daily chore list. Consult the reward guide for the full conditions.
 
 ## What should drive purchases
 
