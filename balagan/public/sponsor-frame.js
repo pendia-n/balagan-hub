@@ -26,8 +26,8 @@
  let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,offset=0,hover=false;
  const pause=button(paused?'Play':'Pause',()=>{paused=!paused;pause.textContent=paused?'Play':'Pause'});
  const windowEl=el('div');windowEl.style.overflow='hidden';windowEl.append(track);
- rail.append(pause,el('span','🚂'),windowEl);mount.append(rail);
- let first=0,open=false;
+ rail.append(pause,el('span','Sponsored 🚂'),windowEl);mount.append(rail);
+ let first=0,open=false,previewTimer;
  const display=r=>{
   if(open)return;open=true;log(r,'open');message('gallery');
   const box=el('dialog'),img=el('img');img.id='preview';let n=0;const slide=delta=>{n=(n+delta+r.count)%r.count;img.src=media(r,n)};slide(0);
@@ -36,7 +36,7 @@
   mount.append(box);box.onclose=()=>{box.remove();open=false;message('rail',60)};box.showModal();
  };
  const seen=new Set(),observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.5&&!seen.has(e.target.dataset.id)){seen.add(e.target.dataset.id);log({id:e.target.dataset.id},'impression')}}),{threshold:.5});
- function append(){const r=rows[first++%rows.length],b=button(r.sponsor,()=>display(r));b.className='wagon';b.dataset.id=r.id;const img=el('img');img.src=media(r);img.alt='';b.prepend(img);track.append(b);observer.observe(b)}
+ function append(){const r=rows[first++%rows.length],b=button(r.sponsor,()=>display(r));b.className='wagon';b.onpointerenter=e=>{if(e.pointerType==='mouse')previewTimer=setTimeout(()=>display(r),600)};b.onpointerleave=()=>clearTimeout(previewTimer);b.dataset.id=r.id;const img=el('img');img.src=media(r);img.alt='';b.prepend(img);track.append(b);observer.observe(b)}
  for(let i=0;i<Math.min(rows.length,10);i++)append();
  rail.onmouseenter=()=>hover=true;rail.onmouseleave=()=>hover=false;
  let last=0;function frame(t){if(!paused&&!hover&&!open&&!document.hidden&&!rail.contains(document.activeElement)&&rows.length>1){offset+=Math.min(.05,(t-last)/1000)*18;const w=track.firstChild.offsetWidth+8;if(offset>=w){observer.unobserve(track.firstChild);track.firstChild.remove();append();offset-=w}track.style.transform='translateX(-'+offset+'px)'}last=t;requestAnimationFrame(frame)}message('rail',60);requestAnimationFrame(frame);

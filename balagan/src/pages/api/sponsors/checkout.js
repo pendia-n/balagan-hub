@@ -11,7 +11,7 @@ export async function POST({request,url,cookies}){
  if(row.session&&row.state==='held'){const s=await stripe(bindings.STRIPE_SECRET_KEY,'checkout/sessions/'+row.session);if(s.status==='open')return Response.redirect(s.url,303)}
  const cap=row.format==='image'?323:232;
  const held=await db.prepare(`UPDATE ad_campaigns SET state='held',hold_until=? WHERE id=? AND state='approved' AND
- (SELECT count(*) FROM ad_campaigns WHERE format=? AND (state='paid' OR (state='held' AND hold_until>unixepoch())) AND starts<? AND ends>?)<?`).bind(t+2100,id,row.format,row.ends,row.starts,cap).run();
+ NOT EXISTS (WITH booked AS (SELECT starts,ends FROM ad_campaigns WHERE format=? AND (state='paid' OR (state='held' AND hold_until>unixepoch())) AND starts<? AND ends>?), times(t) AS (SELECT ? UNION SELECT starts FROM booked WHERE starts>=?) SELECT 1 FROM times WHERE (SELECT count(*) FROM booked WHERE starts<=t AND ends>t)>=?)`).bind(t+2100,id,row.format,row.ends,row.starts,row.starts,row.starts,cap).run();
  if(!held.meta.changes)return new Response('Interval unavailable or awaiting review',{status:409});
  const params=checkoutParams({id,offer:{name:'Balagan '+row.format+' sponsorship · '+row.hours+' hours',cents:row.cents},origin:url.origin});
  params.set('metadata[app]','balagan-sponsor');params.set('payment_intent_data[metadata][app]','balagan-sponsor');

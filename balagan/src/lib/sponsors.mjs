@@ -5,6 +5,7 @@ export async function plan(db,id){
  return (await db.prepare("SELECT offer_id FROM billing_entitlements WHERE user_id=? AND offer_id LIKE 'wallet-%' AND status='active' AND paid_until>unixepoch() ORDER BY paid_until DESC LIMIT 1").bind(id).first())?.offer_id;
 }
 export async function collectAds(env){
+ await env.DB.prepare("UPDATE ad_campaigns SET state='approved',hold_until=NULL WHERE state='held' AND session IS NULL AND hold_until<=unixepoch()").run();
  const {results}=await env.DB.prepare("SELECT id,assets FROM ad_campaigns WHERE cleaned=0 AND (ends<=unixepoch() OR state='rejected') LIMIT 100").all();
  for(const row of results){
   await env.PROMOS.delete(JSON.parse(row.assets).map(a=>a.key));
