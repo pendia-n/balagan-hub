@@ -11,7 +11,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -33,6 +33,17 @@ export default {
       return grant ? response({amount:grant.amount}) : response({error:'grant'},409);
     }
     if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
+    if (path === '/roamy-furniture') {
+      if (game !== 'tiny-roamy' || !['sofa','tv','bed','table','stove','basket','board','rug','lamp','plant'].includes(info.slot)) {
+        return response({error:'furniture'},400);
+      }
+      const item = 'roamy-' + info.slot;
+      await refill(DB,userId,now);
+      const entry = await reserveEntry(DB,{userId,game:item,roundId:runId},now);
+      if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)},402);
+      await settleRound(DB,item,runId,'spent',userId);
+      return response({balance:await balance(DB,userId,now),cost:entry.cost});
+    }
     if (path === '/entry') {
       if (!['echo-deep','air-death','parcel-float','mosslight-cove','pair-us','word-magic','organic-telegram'].includes(game)) return response({error:'game'}, 400);
       await refill(DB,userId,now);
