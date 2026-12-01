@@ -2,18 +2,13 @@
  const hub='https://balagan.live',mount=document.querySelector('#mount');
  const message=(type,height)=>parent.postMessage({sponsor:type,height},'*');
  const video=location.hash==='#video';
- const preview=new URLSearchParams(location.search).has('sample');
- const {subscribed,hidden,rows}=preview?{subscribed:false,hidden:false,rows:[]}:await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
- const media=(r,n=0)=>['sample','buy'].includes(r.id)?['/arcade/tiny-roamy.jpg','/arcade/snow-rescue.webp'][n]:'/api/sponsors/media?'+new URLSearchParams({id:r.id,n});
- const log=(r,event)=>!['sample','buy'].includes(r.id)&&navigator.sendBeacon('/api/sponsors/event',new URLSearchParams({id:r.id,event}));
+ const {subscribed,hidden,rows}=await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
+ const media=(r,n=0)=>'/api/sponsors/media?'+new URLSearchParams({id:r.id,n});
+ const log=(r,event)=>r.id!=='buy'&&navigator.sendBeacon('/api/sponsors/event',new URLSearchParams({id:r.id,event}));
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
  const button=(label,fn)=>{const b=el('button',label);b.onclick=fn;return b};
  if(hidden||(!rows.length&&video))return message('close');
- const samples=!rows.length;
- if(samples)rows.push(
-  {id:'sample',sponsor:'Preview an image ad',copy:'An example of how your cover, gallery and message appear to players.',link:hub+'/ads',count:2},
-  {id:'buy',sponsor:'Buy an ad slot',link:hub+'/ads?pick=image#packages',count:1}
- );
+ if(!rows.length)rows.push({id:'buy',sponsor:'Buy an ad slot',link:hub+'/ads?pick=image#packages',count:0});
  if(video){
   if(Date.now()-Number(localStorage.getItem('bal-ad-last')||0)<1800000)return message('close');
   let pool=rows.filter(r=>r.id!==localStorage.getItem('bal-ad-id'));if(!pool.length)pool=rows;
@@ -44,7 +39,7 @@
   mount.append(box);box.onclose=()=>{box.remove();open=false;message('rail',60)};box.showModal();
  };
  const seen=new Set(),observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.5&&!seen.has(e.target.dataset.id)){seen.add(e.target.dataset.id);log({id:e.target.dataset.id},'impression')}}),{threshold:.5});
- function append(){const r=rows[first++%rows.length],b=button(Array.from(r.sponsor).slice(0,35).join(''),()=>{if(r.id==='buy'){if(parent===window)location.href=r.link;else parent.postMessage({sponsor:'buy-image'},'*');}else display(r)});b.className='wagon';b.onpointerenter=e=>{if(e.pointerType==='mouse'&&r.id!=='buy')previewTimer=setTimeout(()=>display(r),600)};b.onpointerleave=()=>clearTimeout(previewTimer);b.dataset.id=r.id;const img=el('img');img.src=media(r);img.alt='';b.prepend(img);track.append(b);observer.observe(b)}
+ function append(){const r=rows[first++%rows.length],b=button(Array.from(r.sponsor).slice(0,35).join(''),()=>{if(r.id==='buy'){if(parent===window)location.href=r.link;else parent.postMessage({sponsor:'buy-image'},'*');}else display(r)});b.className='wagon';b.onpointerenter=e=>{if(e.pointerType==='mouse'&&r.id!=='buy')previewTimer=setTimeout(()=>display(r),600)};b.onpointerleave=()=>clearTimeout(previewTimer);b.dataset.id=r.id;if(r.id==='buy'){b.classList.add('wagon-available');b.prepend(el('span','+'));}else{const img=el('img');img.src=media(r);img.alt='';b.prepend(img);observer.observe(b);}track.append(b)}
  const fill=()=>{
   const minimum=windowEl.clientWidth+offset+520;
   while((!track.firstChild||track.scrollWidth<minimum)&&track.children.length<40)append();

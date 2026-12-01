@@ -20,7 +20,6 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 {Object.entries(rates).map(([format,prices])=><article>
 <h3>{format==='image'?'Image train':'Return video'}</h3>
 <p>{format==='image'?'A carriage with your cover, title and clickable gallery. Upload up to five images, 5 MB each.':'A video shown after a game when players return to Balagan. Upload one MP4 up to three minutes.'}</p>
-{format==='image'&&<a href="/sponsor-frame.html?sample=1#image" target="_blank" rel="noopener">Preview an image ad</a>}
 {format==='video'&&!member&&<p>Requires an active Balagan subscription.</p>}
 {format==='image'&&<dialog id="placement-picker" open={picker==='image'} data-auto={picker==='image'?'yes':'no'}><h3>Image ad packages</h3><div class="image-package-list">
 {Object.entries(prices).map(([hours,price])=>{const held=rows.some(row=>row.format==='image'&&row.hours===Number(hours)&&['paid_draft','paid_review','changes','queued'].includes(row.state));return <div><span>{hours} hours</span>{user
