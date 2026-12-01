@@ -3,11 +3,14 @@
  const hub='https://balagan.live',home=location.origin===hub;
  function frame(kind){
   const f=document.createElement('iframe');f.dataset.sponsorFrame=kind;f.title=kind==='video'?'Return sponsor':'Sponsor train';f.src=hub+'/sponsor-frame.html#'+kind;f.allow='autoplay';f.style.cssText='display:block;width:100%;height:0;border:0;';
-  const header=document.querySelector('header');if(header)header.after(f);else document.body.prepend(f);
+  const header=document.querySelector('header');
+  const compact=location.hostname==='echo-deep.balagan.live';
+  if(compact&&header)header.append(f);else if(header)header.after(f);else document.body.prepend(f);
   const close=()=>{window.removeEventListener('message',onMessage);f.remove()};
   function onMessage(e){if(e.origin!==hub||e.source!==f.contentWindow)return;const type=e.data?.sponsor;
    if(type==='close')close();
-   if(type==='rail')f.style.cssText='display:block;width:100%;height:60px;border:0;position:relative;';
+   if(type==='rail')f.style.cssText=compact?'display:block;flex:0 0 100%;width:100%;height:60px;border:0;position:relative;':'display:block;width:100%;height:60px;border:0;position:relative;';
+   if(type==='rail'&&compact&&header)header.style.flexWrap='wrap';
    if(type==='gallery'||type==='video')f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483640;background:#201827;';
   }
   window.addEventListener('message',onMessage);

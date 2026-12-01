@@ -14,16 +14,37 @@
  else{
   button.style.cssText='display:block;margin:.4rem auto;font:inherit;min-height:36px;padding:4px 12px;';
   const header=document.querySelector('header');
-  if(header?.classList.contains('mast')){
-   button.style.cssText='font:inherit;border:1px solid currentColor;border-radius:.5rem;padding:.25rem .55rem;pointer-events:auto;';
-   header.append(button);
-  }else if(header)header.after(button);else document.body.prepend(button);
+  if(header){
+   button.style.cssText='flex:none;align-self:center;white-space:nowrap;font:inherit;min-height:32px;height:34px;padding:.2rem .55rem;pointer-events:auto;';
+   (header.querySelector('nav')||header).append(button);
+  }else{
+   button.style.cssText='position:fixed;top:.35rem;right:.45rem;z-index:20;height:34px;padding:.2rem .55rem;';
+   document.body.append(button);
+  }
  }
- function sync(){button.removeAttribute('data-l10n');button.textContent=muted()?'Music off':'Music on';button.setAttribute('aria-pressed',String(!muted()));}
- function play(){if(!muted()&&!document.hidden)void audio.play().catch(()=>{});}
- button.addEventListener('click',()=>{document.cookie=cookie+'='+(muted()?'on':'off')+'; Path=/; Domain=balagan.live; Max-Age=31536000; SameSite=Lax; Secure';sync();if(muted())audio.pause();else play();});
- document.addEventListener('click',event=>{if(event.target!==button)play();},{once:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else {sync();play();}});
- window.addEventListener('pagehide',()=>audio.pause());
- sync();
+ const positionKey='balagan:music:'+track;
+ const resume=Number(sessionStorage.getItem(positionKey)||0);
+ audio.addEventListener('loadedmetadata',()=>{if(resume>0&&Number.isFinite(audio.duration))audio.currentTime=resume%audio.duration;},{once:true});
+ function sync(){
+  button.removeAttribute('data-l10n');
+  button.textContent=muted()?'Music off':audio.paused?'Play music':'Music on';
+  button.setAttribute('aria-pressed',String(!audio.paused));
+ }
+ function play(){if(!muted()&&!document.hidden)void audio.play().catch(sync);}
+ button.addEventListener('click',()=>{
+  const enable=muted()||audio.paused;
+  document.cookie=cookie+'='+(enable?'on':'off')+'; Path=/; Domain=balagan.live; Max-Age=31536000; SameSite=Lax; Secure';
+  if(enable)play();else audio.pause();
+  sync();
+ });
+ function activate(event){
+  if(event.target!==button)play();
+ }
+ document.addEventListener('pointerdown',activate,{passive:true});
+ document.addEventListener('keydown',activate);
+ audio.addEventListener('playing',sync);audio.addEventListener('pause',sync);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else play();});
+ window.addEventListener('pagehide',()=>{sessionStorage.setItem(positionKey,String(audio.currentTime));audio.pause();});
+ window.addEventListener('pageshow',play);
+ sync();play();
 })();
