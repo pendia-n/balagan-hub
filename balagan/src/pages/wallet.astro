@@ -16,6 +16,25 @@ if (Astro.url.searchParams.get('checkout') === 'complete' && order) {
 }
 await refill(bindings.DB,current.user.id);
 const funds = await balance(bindings.DB,current.user.id);
+const {results:history}=await bindings.DB.prepare(`
+  SELECT id,game,cost AS amount,created_at,'debit' AS direction
+  FROM game_entries WHERE user_id=? AND state='spent' AND cost>0
+  UNION ALL
+  SELECT id,NULL,amount,created_at,'credit'
+  FROM token_grants WHERE user_id=? AND created_at<=unixepoch()
+  ORDER BY created_at DESC,id DESC,direction LIMIT 100
+`).bind(current.user.id,current.user.id).all();
+const games={'all-ways-luck':'All Ways Luck','organic-telegram':'No Telegram City','parcel-float':'Parcel Fly','roamy-reward':'Tiny Roamy','word-magic':'Word Magic'};
+const displayGame=key=>games[key]??key?.replace(/[-_]/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase());
+const entryLabel=row=>{
+  if(row.direction==='debit')return row.game==='all-ways-luck'?'All Ways Luck · loss':displayGame(row.game)+' · fee';
+  if(row.id.startsWith('promo:signup:'))return 'Welcome credit';
+  if(row.id.startsWith('promo:daily:'))return 'Daily refill';
+  if(row.id.startsWith('snow-streak:'))return 'Snow Rescue · reward';
+  if(row.id.startsWith('roamy-reward:'))return 'Tiny Roamy · reward';
+  if(row.id.startsWith('solo-reward:'))return displayGame(row.id.split(':')[1])+' · reward';
+  return 'Tokens added';
+};
 ---
 <Balagan title="Your Balagan wallet">
 <h1 data-l10n="Your wallet">Your wallet</h1>
@@ -31,4 +50,12 @@ const funds = await balance(bindings.DB,current.user.id);
 <OfferCards group="wallet" kind="pack" />
 <h2 data-l10n="Monthly token refills">Monthly token refills</h2>
 <OfferCards group="wallet" kind="subscription" />
+<section class="wallet-history" aria-labelledby="token-history">
+<h2 id="token-history">Token history</h2>
+<p>Up to 100 recent credits and settled charges. Times are shown in UTC.</p>
+{history.length?<ol>{history.map(row=><li><div><strong>{entryLabel(row)}</strong><time datetime={new Date(row.created_at*1000).toISOString()}>{new Date(row.created_at*1000).toISOString().slice(0,16).replace('T',' ')}</time></div><b class:list={{credit:row.direction==='credit'}}>{row.direction==='credit'?'+':'−'}{row.amount}</b></li>)}</ol>:<p>No token activity yet.</p>}
+</section>
 </Balagan>
+<style>
+.wallet-history{margin-top:3rem}.wallet-history ol{list-style:none;padding:0;max-width:680px;background:#fff8ee;border:1px solid #d6bad0;border-radius:12px}.wallet-history li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 1rem}.wallet-history li+li{border-top:1px solid #ebd8e6}.wallet-history time{display:block;color:#624e66;font-size:.84rem}.wallet-history b{color:#8e2846;white-space:nowrap}.wallet-history .credit{color:#17643e}
+</style>
