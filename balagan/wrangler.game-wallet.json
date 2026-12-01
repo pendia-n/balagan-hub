@@ -5,6 +5,21 @@
   "workers_dev": false,
   "preview_urls": false,
   "d1_databases": [
-    {"binding": "DB", "database_name": "balagan-auth", "database_id": "2136db13-de0b-4484-8cd8-d14c835b2401"}
-  ]
+    {
+      "binding": "DB",
+      "database_name": "balagan-auth",
+      "database_id": "2136db13-de0b-4484-8cd8-d14c835b2401"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PROMOS",
+      "bucket_name": "balagan-promos"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }

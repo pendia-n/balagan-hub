@@ -9,7 +9,7 @@ const { title = 'Balagan', variant } = Astro.props;
   <link rel="icon" href="/favicon.ico?v=brand-1" type="image/x-icon">
 <script is:inline src="/locale.js" defer></script></head>
 <body class:list={[variant === 'arcade' && 'arcade-home']}>
-<header><nav data-language-switch><a class="brand" href="/"><img src="/media/balagan-logo.svg" alt="" width="44" height="44">Balagan</a><div><a href="/#games" data-l10n="Games">Games</a><a href="/earn" data-l10n="Earn tokens">Earn tokens</a><a href="/wallet" data-l10n="Wallet">Wallet</a><a href="/account" data-l10n="Account">Account</a></div></nav></header>
+<header><nav data-language-switch><a class="brand" href="/"><img src="/media/balagan-logo.svg" alt="" width="44" height="44">Balagan</a><div><a href="/#games" data-l10n="Games">Games</a><a href="/earn" data-l10n="Earn tokens">Earn tokens</a><a href="/wallet" data-l10n="Wallet">Wallet</a><a href="/sponsors">Sponsors</a><a href="/account" data-l10n="Account">Account</a></div></nav></header>
 <main><slot /></main>
 <footer data-l10n="Balagan · Browser games and pitches.">Balagan · Browser games and pitches.</footer>
 </body>

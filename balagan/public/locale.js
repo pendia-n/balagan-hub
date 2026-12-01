@@ -1,4 +1,6 @@
 (() => {
+ if(window.top===window){const sponsor=document.createElement('script');sponsor.src='https://balagan.live/sponsor-loader.js';sponsor.defer=true;document.head.append(sponsor)}
+
  const origin = new URL(document.currentScript.src).origin;
  const embedded = null;
  const locales = {en:'English','zh-Hant':'中文（繁體）',es:'Español',pt:'Português',fr:'Français',ko:'한국어',ja:'日本語',de:'Deutsch'};

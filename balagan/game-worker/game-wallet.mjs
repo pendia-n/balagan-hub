@@ -7,7 +7,9 @@ const response = (body, status = 200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'no-store' }
 });
 
+import {collectAds} from '../src/lib/sponsors.mjs';
 export default {
+ async scheduled(controller,env,ctx){ctx.waitUntil(collectAds(env))},
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;

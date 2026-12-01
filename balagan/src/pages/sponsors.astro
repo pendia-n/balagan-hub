@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Balagan.astro';
+import {bindings,signedIn} from '../lib/hub.mjs';
+import {rates,plan} from '../lib/sponsors.mjs';
+export const prerender=false;
+const user=(await signedIn(Astro.cookies))?.user;
+const member=await plan(bindings.DB,user?.id);
+const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WHERE owner=?').bind(user.id).first())?.hidden;
+const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
+const traffic=(await bindings.DB.prepare("SELECT event,sum(count) total FROM ad_views WHERE day>=date('now','-6 days') AND event IN ('impression','start') GROUP BY event").all()).results;
+---
+<Layout title="Sponsor Balagan"><h1>Sponsor Balagan</h1><p>Ride the sponsor train or show a film when players return. Prices cover time in rotation. Campaigns share the available audience.</p>
+<p>Last seven UTC dates · {traffic.find(x=>x.event==='impression')?.total||0} visible carriage impressions · {traffic.find(x=>x.event==='start')?.total||0} video starts.</p>
+{member&&<form method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the sponsor train across Balagan games</label><button>Save preference</button></form>}
+{Object.entries(rates).map(([format,prices])=><section><h2>{format==='image'?'Image train':'Return video'}</h2><p>{Object.entries(prices).map(([hours,price])=>hours+' h · $'+price).join(' / ')}</p></section>)}
+{user?<form method="post" action="/api/sponsors/submit" enctype="multipart/form-data"><h2>Submit for review</h2><label>Advertiser<input required name="sponsor" maxlength="80"/></label><label>Message<textarea required name="copy" maxlength="500"></textarea></label><label>Destination<input required type="url" name="link" placeholder="https://"/></label><label>Format<select name="format"><option value="image">Image train</option><option value="video">Video</option></select></label><label>Duration<select name="hours" id="hours"></select></label><label>Start time (UTC)<input required type="datetime-local" id="start"/></label><input type="hidden" name="starts"/><label>Media<input type="file" name="media" multiple required accept="image/jpeg,image/png,image/webp"/></label><p>Up to five images, 5 MB each, or one MP4 up to three minutes and 64 MiB. Allow time for review and checkout before the start.</p><button>Submit campaign</button></form>:<a href="/signin">Sign in to book a campaign</a>}
+{rows.map(r=><article><h3>{r.sponsor}</h3><p>{r.format} · {r.hours} hours · ${r.cents/100} · {new Date(r.starts*1000).toISOString()} · {r.ends<=Date.now()/1000?'ended':r.state}</p>{r.stats&&<p>{r.stats}</p>}{['approved','held'].includes(r.state)&&<form method="post" action="/api/sponsors/checkout"><input type="hidden" name="id" value={r.id}/><button>Book and pay</button></form>}</article>)}
+</Layout>
+<script is:inline define:vars={{rates}}>
+const form=document.querySelector('form[action$="/submit"]');
+if(form){function update(){const video=form.format.value==='video';form.hours.replaceChildren(...Object.entries(rates[form.format.value]).map(([h,p])=>new Option(h+' hours · $'+p,h)));form.media.multiple=!video;form.media.accept=video?'video/mp4':'image/jpeg,image/png,image/webp';form.media.value='';}update();form.format.onchange=update;form.onsubmit=()=>{form.starts.value=form.querySelector('#start').value+'Z';};}
+</script>

@@ -1,3 +1,4 @@
+import { paidAd } from './sponsors.mjs';
 import { verifyWebhook } from './stripe.mjs';
 import { fulfillStripe } from './fulfill.mjs';
 export async function handleStripeWebhook(request,bindings){
@@ -17,6 +18,6 @@ export async function handleStripeWebhook(request,bindings){
  if(!await verifyWebhook(bindings.STRIPE_WEBHOOK_SECRET,raw,request.headers.get('Stripe-Signature')))return new Response(null,{status:400});
  let event;
  try{event=JSON.parse(raw);}catch{return new Response(null,{status:400});}
- try{await fulfillStripe(bindings,event);}catch{return new Response(null,{status:502});}
+ try{if(!await paidAd(bindings,event))await fulfillStripe(bindings,event);}catch{return new Response(null,{status:502});}
  return Response.json({received:true});
 }

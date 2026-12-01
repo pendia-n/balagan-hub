@@ -1,0 +1,26 @@
+export const rates={image:{10:100,15:145,30:280,72:530,104:777,168:999},video:{10:130,25:180,50:320,120:650,240:1200}};
+export const now=()=>Math.floor(Date.now()/1000);
+export async function plan(db,id){
+ if(!id)return null;
+ return (await db.prepare("SELECT offer_id FROM billing_entitlements WHERE user_id=? AND offer_id LIKE 'wallet-%' AND status='active' AND paid_until>unixepoch() ORDER BY paid_until DESC LIMIT 1").bind(id).first())?.offer_id;
+}
+export async function collectAds(env){
+ const {results}=await env.DB.prepare("SELECT id,assets FROM ad_campaigns WHERE cleaned=0 AND (ends<=unixepoch() OR state='rejected') LIMIT 100").all();
+ for(const row of results){
+  await env.PROMOS.delete(JSON.parse(row.assets).map(a=>a.key));
+  await env.DB.prepare('UPDATE ad_campaigns SET cleaned=1 WHERE id=?').bind(row.id).run();
+ }
+}
+export async function paidAd(env,event){
+ const s=event.data.object;
+ if(s.metadata?.app!=='balagan-sponsor')return false;
+ if(event.type==='checkout.session.expired'||event.type==='checkout.session.async_payment_failed'){
+  await env.DB.prepare("UPDATE ad_campaigns SET state='approved',session=NULL,hold_until=NULL WHERE id=? AND session=? AND state='held'").bind(s.metadata.order_id,s.id).run();
+ }
+ if(event.type==='checkout.session.completed' && s.payment_status!=='paid')await env.DB.prepare("UPDATE ad_campaigns SET hold_until=ends WHERE id=? AND session=? AND state='held'").bind(s.metadata.order_id,s.id).run();
+ if(['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type) && s.payment_status==='paid'){
+  const result=await env.DB.prepare("UPDATE ad_campaigns SET state='paid' WHERE id=? AND cents=? AND session=? AND state IN ('held','paid')").bind(s.metadata.order_id,s.amount_total,s.id).run();
+  if(!result.meta.changes)throw Error('Ad payment requires reconciliation');
+ }
+ return true;
+}
