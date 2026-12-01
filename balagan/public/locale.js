@@ -1,5 +1,5 @@
 (() => {
- if(window.top===window){const sponsor=document.createElement('script');sponsor.src='https://balagan.live/sponsor-loader.js';sponsor.defer=true;document.head.append(sponsor)}
+ if(window.top===window){const sponsor=document.createElement('script');sponsor.src='https://balagan.live/sponsor-loader.js';sponsor.defer=true;document.head.append(sponsor);const music=document.createElement('script');music.src='https://balagan.live/music.js';music.defer=true;document.head.append(music)}
 
  const origin = new URL(document.currentScript.src).origin;
  const embedded = null;

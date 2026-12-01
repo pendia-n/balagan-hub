@@ -9,7 +9,7 @@ const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WH
 const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
 const traffic=(await bindings.DB.prepare("SELECT event,sum(count) total FROM ad_views WHERE day>=date('now','-6 days') AND event IN ('impression','start') GROUP BY event").all()).results;
 ---
-<Layout title="Sponsor Balagan"><h1>Sponsor Balagan</h1><p>Ride the sponsor train or show a film when players return. Prices cover time in rotation. Campaigns share the available audience.</p>
+<Layout title="Balagan Ads"><h1>Balagan Ads</h1><p>Advertise your product on the Balagan image train or with a video when players return to the hub.</p>
 <p>Last seven UTC dates · {traffic.find(x=>x.event==='impression')?.total||0} visible carriage impressions · {traffic.find(x=>x.event==='start')?.total||0} video starts.</p>
 {member&&<form method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the sponsor train across Balagan games</label><button>Save preference</button></form>}
 {Object.entries(rates).map(([format,prices])=><section><h2>{format==='image'?'Image train':'Return video'}</h2><p>{Object.entries(prices).map(([hours,price])=>hours+' h · $'+price).join(' / ')}</p></section>)}
