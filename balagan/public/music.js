@@ -7,10 +7,16 @@
  const audio=new Audio(hub+'/api/music/'+track);audio.loop=true;audio.volume=.35;audio.preload='none';
  const cookie='balagan_music';
  const muted=()=>document.cookie.split('; ').includes(cookie+'=off');
- const button=document.createElement('button');button.type='button';
- button.style.cssText='display:block;margin:.4rem auto;font:inherit;min-height:36px;padding:4px 12px;';
- const parent=document.querySelector('header');if(parent)parent.after(button);else document.body.prepend(button);
- function sync(){button.textContent=muted()?'Music off':'Music on';button.setAttribute('aria-pressed',String(!muted()));}
+ const existing=document.querySelector('button#music');
+ const button=existing?.cloneNode(true)??document.createElement('button');
+ button.type='button';
+ if(existing)existing.replaceWith(button);
+ else{
+  button.style.cssText='display:block;margin:.4rem auto;font:inherit;min-height:36px;padding:4px 12px;';
+  const header=document.querySelector('header');
+  if(header)header.after(button);else document.body.prepend(button);
+ }
+ function sync(){button.removeAttribute('data-l10n');button.textContent=muted()?'Music off':'Music on';button.setAttribute('aria-pressed',String(!muted()));}
  function play(){if(!muted()&&!document.hidden)void audio.play().catch(()=>{});}
  button.addEventListener('click',()=>{document.cookie=cookie+'='+(muted()?'on':'off')+'; Path=/; Domain=balagan.live; Max-Age=31536000; SameSite=Lax; Secure';sync();if(muted())audio.pause();else play();});
  document.addEventListener('click',event=>{if(event.target!==button)play();},{once:true});
