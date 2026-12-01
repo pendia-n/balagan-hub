@@ -2,7 +2,8 @@
  const hub='https://balagan.live',mount=document.querySelector('#mount');
  const message=(type,height)=>parent.postMessage({sponsor:type,height},'*');
  const video=location.hash==='#video';
- const {subscribed,hidden,rows}=await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
+ const preview=new URLSearchParams(location.search).has('sample');
+ const {subscribed,hidden,rows}=preview?{subscribed:false,hidden:false,rows:[]}:await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
  const media=(r,n=0)=>['sample','buy'].includes(r.id)?['/arcade/tiny-roamy.jpg','/arcade/snow-rescue.webp'][n]:'/api/sponsors/media?'+new URLSearchParams({id:r.id,n});
  const log=(r,event)=>!['sample','buy'].includes(r.id)&&navigator.sendBeacon('/api/sponsors/event',new URLSearchParams({id:r.id,event}));
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});

@@ -6,17 +6,59 @@ export const prerender=false;
 const user=(await signedIn(Astro.cookies))?.user;
 const member=await plan(bindings.DB,user?.id);
 const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WHERE owner=?').bind(user.id).first())?.hidden;
-const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
-const traffic=(await bindings.DB.prepare("SELECT event,sum(count) total FROM ad_views WHERE day>=date('now','-6 days') AND event IN ('impression','start') GROUP BY event").all()).results;
+const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? AND state!='checkout' ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
+const selected=Astro.url.searchParams.get('selected');
+const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_review:'Under review',queued:'Approved · Waiting for space',paid:'Live'};
 ---
-<Layout title="Balagan Ads"><h1>Balagan Ads</h1><p>Advertise your product on the Balagan image train or with a video when players return to the hub.</p>
-<p>Last seven UTC dates · {traffic.find(x=>x.event==='impression')?.total||0} visible carriage impressions · {traffic.find(x=>x.event==='start')?.total||0} video starts.</p>
-{member&&<form method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the sponsor train across Balagan games</label><button>Save preference</button></form>}
-{Object.entries(rates).map(([format,prices])=><section><h2>{format==='image'?'Image train':'Return video'}</h2><p>{Object.entries(prices).map(([hours,price])=>hours+' h · $'+price).join(' / ')}</p></section>)}
-{user?<form method="post" action="/api/sponsors/submit" enctype="multipart/form-data"><h2>Submit for review</h2><label>Advertiser<input required name="sponsor" maxlength="80"/></label><label>Message<textarea required name="copy" maxlength="500"></textarea></label><label>Destination<input required type="url" name="link" placeholder="https://"/></label><label>Format<select name="format"><option value="image">Image train</option><option value="video">Video</option></select></label><label>Duration<select name="hours" id="hours"></select></label><label>Start time (UTC)<input required type="datetime-local" id="start"/></label><input type="hidden" name="starts"/><label>Media<input type="file" name="media" multiple required accept="image/jpeg,image/png,image/webp"/></label><p>Up to five images, 5 MB each, or one MP4 up to three minutes and 64 MiB. Allow time for review and checkout before the start.</p><button>Submit campaign</button></form>:<a href="/signin">Sign in to book a campaign</a>}
-{rows.map(r=><article><h3>{r.sponsor}</h3><p>{r.format} · {r.hours} hours · ${r.cents/100} · {new Date(r.starts*1000).toISOString()} · {r.ends<=Date.now()/1000?'ended':r.state}</p>{r.stats&&<p>{r.stats}</p>}{['approved','held'].includes(r.state)&&<form method="post" action="/api/sponsors/checkout"><input type="hidden" name="id" value={r.id}/><button>Book and pay</button></form>}</article>)}
+<Layout title="Balagan Ads">
+<section class="ad-hero"><div><h1>Advertise on Balagan</h1><p>Put your product on the image train across Balagan games, or show a video when players return to the hub.</p><a class="button" href="#packages">See ad packages</a></div><img src="/arcade/tiny-roamy.jpg" alt="Tiny Roamy, one of the games on Balagan" /></section>
+<section id="packages" class="ad-section">
+<h2>Choose your placement</h2>
+<div class="ad-packages">
+{Object.entries(rates).map(([format,prices])=><article>
+<h3>{format==='image'?'Image train':'Return video'}</h3>
+<p>{format==='image'?'A carriage with your cover, title and clickable gallery. Upload up to five images, 5 MB each.':'A video shown after a game when players return to Balagan. Upload one MP4 up to three minutes.'}</p>
+{format==='image'&&<a href="/sponsor-frame.html?sample=1#image" target="_blank" rel="noopener">Preview an image ad</a>}
+{format==='video'&&!member&&<p>Requires an active Balagan subscription.</p>}
+<ul>{Object.entries(prices).map(([hours,price])=><li class:list={{selected:selected===format+'-'+hours}}><span>{hours} hours</span>{user
+ ? <form method="post" action="/api/sponsors/checkout"><input type="hidden" name="format" value={format}/><input type="hidden" name="hours" value={hours}/><button disabled={format==='video'&&!member}>Buy · ${price.toLocaleString('en-US')}</button></form>
+ : <a class="button" href={'/signin?ad='+format+'-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</li>)}</ul>
+</article>)}
+</div><p>Your ad runs for the hours you buy after approval and activation.</p>
+</section>
+{user&&<section class="ad-section" id="my-ads"><h2>My Ads</h2>
+{Astro.url.searchParams.get('checkout')==='returned'&&<p role="status">When payment is confirmed, your slot appears below. Refresh if it is still processing.</p>}
+{Astro.url.searchParams.get('checkout')==='failed'&&<p role="status">Checkout could not open. Choose a package to try again.</p>}
+{!rows.length&&<p>Your purchased ad slots will appear here.</p>}
+{rows.map(row=><article class="ad-order">
+<h3>{row.sponsor||((row.format==='image'?'Image train':'Return video')+' · '+row.hours+' hours')}</h3>
+<p>{row.ends>0&&row.ends<=Date.now()/1000?'Ended':labels[row.state]||row.state}{row.stats?' · '+row.stats:''}</p>
+{['paid_draft','changes'].includes(row.state)&&<form method="post" action="/api/sponsors/submit" enctype="multipart/form-data">
+<input type="hidden" name="format" value={row.format}/><input type="hidden" name="id" value={row.id}/>
+<label>Ad title<input required name="sponsor" maxlength="35" value={row.sponsor}/></label>
+<label>Message<textarea required name="copy" maxlength="500">{row.copy}</textarea></label>
+<label>Destination URL<input required type="url" name="link" value={row.link} placeholder="https://"/></label>
+<label>Media<input type="file" name="media" multiple={row.format==='image'} required accept={row.format==='image'?'image/jpeg,image/png,image/webp':'video/mp4'}/></label>
+<p>{row.format==='image'?'The first image is your cover.':'Use an H.264 MP4, up to 64 MiB.'}</p>
+<div class="ad-preview" aria-live="polite"></div><button>Submit ad for review</button></form>}
+</article>)}
+{member&&<form method="post" action="/api/sponsors/event"><input type="hidden" name="event" value="preference"/><label><input type="checkbox" name="hidden" checked={hidden}/> Hide the ad train across Balagan games</label><button>Save preference</button></form>}
+</section>}
 </Layout>
-<script is:inline define:vars={{rates}}>
-const form=document.querySelector('form[action$="/submit"]');
-if(form){function update(){const video=form.format.value==='video';form.hours.replaceChildren(...Object.entries(rates[form.format.value]).map(([h,p])=>new Option(h+' hours · $'+p,h)));form.media.multiple=!video;form.media.accept=video?'video/mp4':'image/jpeg,image/png,image/webp';form.media.value='';}update();form.format.onchange=update;form.onsubmit=()=>{form.starts.value=form.querySelector('#start').value+'Z';};}
+<script>
+for(const form of document.querySelectorAll('form[enctype="multipart/form-data"]')){
+ const input=form.querySelector('input[type=file]'),preview=form.querySelector('.ad-preview');
+ const urls=[];
+ input.addEventListener('change',()=>{
+  urls.splice(0).forEach(URL.revokeObjectURL);preview.replaceChildren();
+  for(const file of [...input.files].slice(0,5)){
+   const node=document.createElement(file.type.startsWith('video/')?'video':'img');const url=URL.createObjectURL(file);urls.push(url);node.src=url;
+   if(node instanceof HTMLVideoElement)node.controls=true;else node.alt=file.name;preview.append(node);
+  }
+ });
+}
 </script>
+<style>
+.ad-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;padding:clamp(1.25rem,5vw,4rem);background:#222537;color:#fff4db;border-radius:20px}.ad-hero h1{font-family:Georgia,serif}.ad-hero img{width:100%;border-radius:11px}.ad-section{margin:3rem 0}.ad-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.ad-packages article,.ad-order{padding:clamp(1rem,3vw,2rem);background:#fffaf6;border:1px solid #d5bdcc;border-radius:15px;margin-bottom:1rem}.ad-packages ul{list-style:none;padding:0}.ad-packages li{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #e6d9e2;padding:.65rem 0}.ad-packages form button{margin:0}.ad-order textarea{display:block;width:100%;min-height:6rem;padding:.75rem;font:inherit}.ad-preview{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.ad-preview img,.ad-preview video{width:min(120px,100%);object-fit:contain}input[type=checkbox]{display:inline;width:auto}.ad-packages .selected{background:#ffedc9;padding-inline:.6rem}.ad-packages button:disabled{opacity:.55}
+@media(max-width:680px){.ad-hero,.ad-packages{grid-template-columns:1fr}}
+</style>

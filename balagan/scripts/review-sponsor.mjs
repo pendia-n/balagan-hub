@@ -8,7 +8,7 @@ const [id,decision]=process.argv.slice(2);
 if(!/^[a-f0-9-]{36}$/.test(id)||!['approve','reject'].includes(decision))throw Error('Expected campaign UUID and approve or reject');
 const wr=(...args)=>execFileSync('wrangler',args,{encoding:'utf8',timeout:120000});
 const sql=s=>JSON.parse(wr('d1','execute','balagan-auth','--remote','--json','--command',s))[0].results;
-const [row]=sql(`SELECT * FROM ad_campaigns WHERE id='${id}' AND state='review'`);
+const [row]=sql(`SELECT * FROM ad_campaigns WHERE id='${id}' AND state IN ('review','paid_review')`);
 if(!row)throw Error('No campaign awaiting review');
 if(decision==='approve'){
  const dir=mkdtempSync(join(tmpdir(),'bal-review-'));
@@ -27,5 +27,5 @@ if(decision==='approve'){
   }
  }}finally{rmSync(dir,{recursive:true,force:true})}
 }
-sql(`UPDATE ad_campaigns SET state='${decision==='approve'?'approved':'rejected'}' WHERE id='${id}' AND state='review'`);
+sql(`UPDATE ad_campaigns SET state='${row.state==='paid_review'?(decision==='approve'?'queued':'changes'):(decision==='approve'?'approved':'rejected')}' WHERE id='${id}' AND state='${row.state}'`);
 console.log(id,decision);
