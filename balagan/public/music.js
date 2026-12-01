@@ -9,12 +9,15 @@
  const muted=()=>document.cookie.split('; ').includes(cookie+'=off');
  const existing=document.querySelector('button#music');
  const button=existing?.cloneNode(true)??document.createElement('button');
- button.type='button';
+ button.type='button';button.dataset.balaganMusic='';
  if(existing)existing.replaceWith(button);
  else{
   button.style.cssText='display:block;margin:.4rem auto;font:inherit;min-height:36px;padding:4px 12px;';
   const header=document.querySelector('header');
-  if(header)header.after(button);else document.body.prepend(button);
+  if(header?.classList.contains('mast')){
+   button.style.cssText='font:inherit;border:1px solid currentColor;border-radius:.5rem;padding:.25rem .55rem;pointer-events:auto;';
+   header.append(button);
+  }else if(header)header.after(button);else document.body.prepend(button);
  }
  function sync(){button.removeAttribute('data-l10n');button.textContent=muted()?'Music off':'Music on';button.setAttribute('aria-pressed',String(!muted()));}
  function play(){if(!muted()&&!document.hidden)void audio.play().catch(()=>{});}
