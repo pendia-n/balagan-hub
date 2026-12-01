@@ -1,3 +1,5 @@
+import { stripe } from './stripe.mjs';
+
 export const rates={image:{10:100,15:145,30:280,72:530,104:777,168:999},video:{10:130,25:180,50:320,120:650,240:1200}};
 export const capacity={image:323,video:232};
 const reservedStates="'checkout','paid_draft','paid_review','changes','queued','paid','held'";
@@ -15,6 +17,20 @@ export async function availableAdSlots(db,format){
  const occupied=new Set(results.map(row=>row.slot).filter(Boolean));
  const legacy=results.length-occupied.size;
  return Array.from({length:capacity[format]},(_,i)=>i+1).filter(slot=>!occupied.has(slot)).slice(legacy);
+}
+export async function reconcileExpiredAdCheckouts(env){
+ if(!env.STRIPE_SECRET_KEY)return;
+ const {results}=await env.DB.prepare(`UPDATE ad_campaigns SET hold_until=unixepoch()+120
+  WHERE id IN (SELECT id FROM ad_campaigns WHERE state='checkout' AND session IS NOT NULL
+   AND COALESCE(hold_until,created+1860)<=unixepoch() ORDER BY hold_until LIMIT 5)
+  RETURNING session`).all();
+ await Promise.allSettled(results.map(async ({session})=>{
+  const checkout=await stripe(env.STRIPE_SECRET_KEY,'checkout/sessions/'+encodeURIComponent(session));
+  if(checkout.status==='expired'||(checkout.status==='complete'&&checkout.payment_status==='paid')){
+   const type=checkout.status==='expired'?'checkout.session.expired':'checkout.session.completed';
+   await paidAd(env,{type,data:{object:checkout}});
+  }
+ }));
 }
 export const now=()=>Math.floor(Date.now()/1000);
 export async function plan(db,id){

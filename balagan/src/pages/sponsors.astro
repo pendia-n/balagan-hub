@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Balagan.astro';
 import {bindings,signedIn} from '../lib/hub.mjs';
-import {availableAdSlots,rates,plan} from '../lib/sponsors.mjs';
+import {availableAdSlots,rates,plan,reconcileExpiredAdCheckouts} from '../lib/sponsors.mjs';
 export const prerender=false;
+Astro.locals.cfContext?.waitUntil(reconcileExpiredAdCheckouts(bindings).catch(() => undefined));
 const user=(await signedIn(Astro.cookies))?.user;
 const member=await plan(bindings.DB,user?.id);
 const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WHERE owner=?').bind(user.id).first())?.hidden;
