@@ -11,7 +11,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -19,6 +19,18 @@ export default {
     if (path === '/balance') {
       await refill(DB,userId,now);
       return response({balance:await balance(DB,userId,now)});
+    }
+    if (path === '/roamy-reward') {
+      const day = info.day;
+      const today = new Date(Date.now() + 175 * 60_000).toISOString().slice(0,10);
+      if (game !== 'tiny-roamy' || typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) {
+        return response({error:'day'},400);
+      }
+      const key = 'roamy-reward:' + day + ':' + userId;
+      await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,15,NULL,? FROM users WHERE id=?`).bind(key,now,userId).run();
+      const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+      return grant ? response({amount:grant.amount}) : response({error:'grant'},409);
     }
     if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
     if (path === '/entry') {
