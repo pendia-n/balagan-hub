@@ -1,3 +1,4 @@
+import {videoDuration} from '../../../lib/video-duration.mjs';
 import {bindings,signedIn} from '../../../lib/hub.mjs';
 import {rates,now} from '../../../lib/sponsors.mjs';
 export const prerender=false;
@@ -17,6 +18,7 @@ export async function POST({request,url,cookies}){
   const h=new Uint8Array(await file.slice(0,16).arrayBuffer()),ascii=String.fromCharCode(...h);
   const type=h[0]===255&&h[1]===216&&h[2]===255?'image/jpeg':ascii.startsWith('\x89PNG\r\n\x1a\n')?'image/png':ascii.startsWith('RIFF')&&ascii.slice(8,12)==='WEBP'?'image/webp':ascii.slice(4,8)==='ftyp'?'video/mp4':'';
   if(!type||video!==(type==='video/mp4'))return new Response('Use JPEG, PNG, WebP or MP4',{status:400});
+  if(video){try{await videoDuration(file)}catch{return new Response('Upload a non-fragmented MP4 with a video track no longer than 180 seconds.',{status:400})}}
   assets.push({key:'sponsors/'+id+'/'+assets.length,type});
  }
  try{
