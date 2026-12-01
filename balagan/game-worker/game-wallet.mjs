@@ -11,7 +11,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -19,6 +19,15 @@ export default {
     if (path === '/balance') {
       await refill(DB,userId,now);
       return response({balance:await balance(DB,userId,now)});
+    }
+    if (path === '/roamy-neighbor') {
+      if (game !== 'tiny-roamy') return response({error:'game'},400);
+      const excluded = typeof info.current === 'string' && uuid.test(info.current) ? info.current : userId;
+      const pivot = crypto.randomUUID();
+      const neighbor = await DB.prepare('SELECT id,username FROM users WHERE id>=? AND id NOT IN (?,?) ORDER BY id LIMIT 1')
+        .bind(pivot,userId,excluded).first() ??
+        await DB.prepare('SELECT id,username FROM users WHERE id NOT IN (?,?) ORDER BY id LIMIT 1').bind(userId,excluded).first();
+      return response({neighbor:neighbor??null});
     }
     if (path === '/roamy-reward') {
       const day = info.day;
