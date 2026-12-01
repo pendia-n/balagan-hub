@@ -1,11 +1,29 @@
 export const rates={image:{10:100,15:145,30:280,72:530,104:777,168:999},video:{10:130,25:180,50:320,120:650,240:1200}};
+export const capacity={image:323,video:232};
+const reservedStates="'checkout','paid_draft','paid_review','changes','queued','paid','held'";
+export async function releaseUnusedSlots(db){
+ await db.prepare(`UPDATE ad_campaigns SET slot=NULL
+  WHERE slot IS NOT NULL AND ((state='paid' AND ends<=unixepoch()) OR (state='held' AND session IS NULL AND hold_until<=unixepoch()))`).run();
+ await db.prepare(`UPDATE ad_campaigns SET state='checkout_closed'
+  WHERE state='checkout' AND session IS NULL AND created<=unixepoch()-45`).run();
+}
+export async function availableAdSlots(db,format){
+ const {results}=await db.prepare(`SELECT slot FROM ad_campaigns
+  WHERE format=? AND state IN (${reservedStates}) AND (state!='paid' OR ends>unixepoch())
+  AND (state!='checkout' OR session IS NOT NULL OR created>unixepoch()-45)
+  AND (state!='held' OR session IS NOT NULL OR hold_until>unixepoch())`).bind(format).all();
+ const occupied=new Set(results.map(row=>row.slot).filter(Boolean));
+ const legacy=results.length-occupied.size;
+ return Array.from({length:capacity[format]},(_,i)=>i+1).filter(slot=>!occupied.has(slot)).slice(legacy);
+}
 export const now=()=>Math.floor(Date.now()/1000);
 export async function plan(db,id){
  if(!id)return null;
  return (await db.prepare("SELECT offer_id FROM billing_entitlements WHERE user_id=? AND offer_id LIKE 'wallet-%' AND status='active' AND paid_until>unixepoch() ORDER BY paid_until DESC LIMIT 1").bind(id).first())?.offer_id;
 }
 export async function collectAds(env){
- for(const [format,limit] of [['image',323],['video',232]]){
+ await releaseUnusedSlots(env.DB);
+ for(const [format,limit] of Object.entries(capacity)){
   await env.DB.prepare(`UPDATE ad_campaigns SET state='paid',starts=unixepoch(),ends=unixepoch()+hours*3600 WHERE id IN
   (SELECT id FROM ad_campaigns WHERE state='queued' AND format=? ORDER BY created,id LIMIT
   (SELECT max(0,?-count(*)) FROM ad_campaigns WHERE format=? AND state='paid' AND ends>unixepoch()))`).bind(format,limit,format).run();

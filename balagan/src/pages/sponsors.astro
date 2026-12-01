@@ -1,13 +1,17 @@
 ---
 import Layout from '../layouts/Balagan.astro';
 import {bindings,signedIn} from '../lib/hub.mjs';
-import {rates,plan} from '../lib/sponsors.mjs';
+import {availableAdSlots,rates,plan} from '../lib/sponsors.mjs';
 export const prerender=false;
 const user=(await signedIn(Astro.cookies))?.user;
 const member=await plan(bindings.DB,user?.id);
 const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WHERE owner=?').bind(user.id).first())?.hidden;
 const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? AND state NOT IN ('checkout','checkout_closed') ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
 const picker=Astro.url.searchParams.get('pick');
+const slot=Number(Astro.url.searchParams.get('slot'));
+const imageSlots=await availableAdSlots(bindings.DB,'image');
+const videoSlots=await availableAdSlots(bindings.DB,'video');
+const canPick=picker==='image'&&imageSlots.includes(slot);
 const checkout=Astro.url.searchParams.get('checkout');
 const held=(format,hours)=>rows.some(row=>row.format===format&&row.hours===Number(hours)&&['paid_draft','paid_review','changes','queued'].includes(row.state));
 Astro.response.headers.set('Cache-Control','private, no-store');
@@ -21,19 +25,29 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 {checkout==='failed'&&<p class="notice" role="alert">Checkout could not open. Choose a package to try again.</p>}
 {checkout==='opening'&&<p class="notice" role="status">Checkout is opening. Choose your package again in a moment.</p>}
 {checkout==='cancel-failed'&&<p class="notice" role="alert">Checkout could not close. Reopen your package or wait for Stripe to expire the session.</p>}
-<button type="button" class="image-picker-toggle">See six image packages</button>
+{{'slot-taken':'That carriage is already held or sold. Choose another available carriage.','sold-out':'This placement is sold out. Check again when a campaign ends.','choose-cart':'Choose an empty carriage before buying an image package.'}[checkout??'']&&<p class="notice" role="status">{{'slot-taken':'That carriage is already held or sold. Choose another available carriage.','sold-out':'This placement is sold out. Check again when a campaign ends.','choose-cart':'Choose an empty carriage before buying an image package.'}[checkout??'']}</p>}
+{picker==='image'&&!canPick&&<p class="notice" role="status">Choose an available carriage below.</p>}
 <div class="placement-grid">
 {Object.entries(rates).map(([format,prices])=><article>
 <h3>{format==='image'?'Image train':'Return video'}</h3>
 <p>{format==='image'?'A carriage with your cover, title and clickable gallery. Upload up to five images, 5 MB each.':'A video shown after a game when players return to Balagan. Upload one MP4 up to three minutes.'}</p>
 {format==='video'&&!member&&<p>Requires an active Balagan subscription.</p>}
-{format==='image'&&<dialog id="placement-picker" open={picker==='image'} data-auto={picker==='image'?'yes':'no'}><h3>Image ad packages</h3><div class="image-package-list">
+{format==='image'&&<dialog id="placement-picker" open={canPick} data-auto={canPick?'yes':'no'}><h3>Image ad packages</h3><p>Carriage {slot}</p><div class="image-package-list">
 {Object.entries(prices).map(([hours,price])=><div class:list={{selected:selected==='image-'+hours}}><span data-l10n="{count} hours" data-l10n-count={hours}>{hours} hours</span>{user
- ? <form method="post" action="/api/sponsors/checkout" data-astro-reload><input type="hidden" name="format" value="image"/><input type="hidden" name="hours" value={hours}/><button disabled={held('image',hours)}>{held('image',hours)?'Selected':'Buy · $'+price.toLocaleString('en-US')}</button></form>
- : <a class="button" href={'/signin?ad=image-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</div>)}
-</div><button type="button" class="image-picker-close">Close</button></dialog>}
-<ul>{Object.entries(prices).map(([hours,price])=><li class:list={{selected:selected===format+'-'+hours}}><span data-l10n="{count} hours" data-l10n-count={hours}>{hours} hours</span>{user
- ? <form method="post" action="/api/sponsors/checkout" data-astro-reload><input type="hidden" name="format" value={format}/><input type="hidden" name="hours" value={hours}/><button disabled={held(format,hours)||format==='video'&&!member}>{held(format,hours)?'Selected':'Buy · $'+price.toLocaleString('en-US')}</button></form>
+ ? <form method="post" action="/api/sponsors/checkout" data-astro-reload><input type="hidden" name="format" value="image"/><input type="hidden" name="hours" value={hours}/><input type="hidden" name="slot" value={slot}/><button>Buy · ${price.toLocaleString('en-US')}</button></form>
+ : <a class="button" href={'/signin?ad=image-'+hours+'&slot='+slot}>Sign in · ${price.toLocaleString('en-US')}</a>}</div>)}
+</div><a href="/ads#packages" class="button image-picker-close">Close</a></dialog>}
+{format==='image'&&<div class="inventory">
+ <h4>Choose an empty carriage</h4>
+ <p>{imageSlots.length} available</p>
+ {!imageSlots.length&&<p>All image carriages are held or live.</p>}
+ <div class="carriages">{imageSlots.slice(0,12).map(number=><a href={'/ads?pick=image&slot='+number+'#packages'}><span aria-hidden="true">＋</span> Carriage {number}</a>)}</div>
+ {imageSlots.length>12&&<details><summary>More available carriages</summary><div class="carriages">{imageSlots.slice(12).map(number=><a href={'/ads?pick=image&slot='+number+'#packages'}><span aria-hidden="true">＋</span> Carriage {number}</a>)}</div></details>}
+</div>}
+{format==='video'&&!videoSlots.length&&<p>All video slots are held or live.</p>}
+<ul>{Object.entries(prices).map(([hours,price])=><li class:list={{selected:selected===format+'-'+hours}}><span data-l10n="{count} hours" data-l10n-count={hours}>{hours} hours</span>{format==='image'||!videoSlots.length||!member
+ ? <strong>${price.toLocaleString('en-US')}</strong>
+ : user ? <form method="post" action="/api/sponsors/checkout" data-astro-reload><input type="hidden" name="format" value={format}/><input type="hidden" name="hours" value={hours}/><button disabled={held(format,hours)}>{held(format,hours)?'Selected':'Buy · $'+price.toLocaleString('en-US')}</button></form>
  : <a class="button" href={'/signin?ad='+format+'-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</li>)}</ul>
 </article>)}
 </div><p>Your ad runs for the hours you buy after approval and activation.</p>
@@ -43,7 +57,7 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 {!rows.length&&<p>Your purchased ad slots will appear here.</p>}
 {rows.map(row=><article class="booking-record">
 <h3>{row.sponsor||((row.format==='image'?'Image train':'Return video')+' · '+row.hours+' hours')}</h3>
-<p>{row.ends>0&&row.ends<=Date.now()/1000?'Ended':labels[row.state]||row.state}{row.stats?' · '+row.stats:''}</p>
+<p>{row.slot&&<strong>{row.format==='image'?'Carriage ':'Video slot '}{row.slot} · </strong>}{row.ends>0&&row.ends<=Date.now()/1000?'Ended':labels[row.state]||row.state}{row.stats?' · '+row.stats:''}</p>
 {['paid_draft','changes'].includes(row.state)&&<form method="post" data-astro-reload action="/api/sponsors/submit" enctype="multipart/form-data">
 <input type="hidden" name="format" value={row.format}/><input type="hidden" name="id" value={row.id}/>
 <label>Ad title<input required name="sponsor" maxlength="35" value={row.sponsor}/></label>
@@ -60,8 +74,6 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 document.addEventListener('astro:page-load', () => {
 const picker=document.querySelector<HTMLDialogElement>('#placement-picker');
 if(picker){
- document.querySelector('.image-picker-toggle')?.addEventListener('click',()=>picker.showModal());
- picker.querySelector('.image-picker-close')?.addEventListener('click',()=>picker.close());
  if(picker.dataset.auto==='yes' && !picker.matches(':modal')){
   const link=location.hash==='#packages';
   if(picker.open)picker.close();
@@ -84,6 +96,6 @@ for(const form of document.querySelectorAll('form[enctype="multipart/form-data"]
 </script>
 <style>
 .store-intro{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;padding:clamp(1rem,3vw,2.4rem);background:#222537;color:#fff4db;border-radius:20px}.store-intro h1{font-family:Georgia,serif}.store-intro img{width:100%;max-height:190px;object-fit:cover;border-radius:11px}.store-section{margin:3rem 0}.placement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.placement-grid article,.booking-record{padding:clamp(1rem,3vw,2rem);background:#fffaf6;border:1px solid #d5bdcc;border-radius:15px;margin-bottom:1rem}.placement-grid ul{list-style:none;padding:0}.placement-grid li{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #e6d9e2;padding:.65rem 0}.placement-grid form button{margin:0}.booking-record textarea{display:block;width:100%;min-height:6rem;padding:.75rem;font:inherit}.creative-preview{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.creative-preview img,.creative-preview video{width:min(120px,100%);object-fit:contain}input[type=checkbox]{display:inline;width:auto}.placement-grid .selected{background:#ffedc9;padding-inline:.6rem}.placement-grid button:disabled{opacity:.55}
-#placement-picker{width:min(540px,calc(100vw - 32px));padding:1.4rem;border:1px solid #c2a6b8;border-radius:16px;background:#fff8ee;color:#30143c}#placement-picker::backdrop{background:#2515279c}.image-package-list>div.selected{background:#ffedc9}.image-package-list>div{display:flex;align-items:center;justify-content:space-between;padding:.4rem;border-top:1px solid #e8d9df}.image-picker-close{margin-top:1rem}.image-picker-toggle{margin-bottom:1rem}
+#placement-picker{width:min(540px,calc(100vw - 32px));padding:1.4rem;border:1px solid #c2a6b8;border-radius:16px;background:#fff8ee;color:#30143c}#placement-picker::backdrop{background:#2515279c}.image-package-list>div.selected{background:#ffedc9}.image-package-list>div{display:flex;align-items:center;justify-content:space-between;padding:.4rem;border-top:1px solid #e8d9df}.image-picker-close{margin-top:1rem} .carriages{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin:.7rem 0}.carriages a{background:#ffefd0;border:1px solid #b69a75;border-bottom:3px solid #856448;border-radius:8px;padding:.5rem;text-align:center;text-decoration:none;font-weight:700}.carriages a span{color:#8e542f}.carriages a:hover{background:#ffdc95}.inventory h4{margin:1rem 0 0}.inventory p{margin:.2rem 0}.inventory summary{cursor:pointer}
 @media(max-width:680px){.store-intro,.placement-grid{grid-template-columns:1fr}}
 </style>

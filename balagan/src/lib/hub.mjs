@@ -6,7 +6,9 @@ export const bindings = env;
 export const hub = 'balagan';
 export function handoff(query) {
   const ad=query.get('ad');
-  if(typeof ad==='string' && /^(image|video)-[0-9]{2,3}$/.test(ad))return {ad};
+  const slot = Number(query.get('slot'));
+  if(typeof ad==='string' && /^video-[0-9]{2,3}$/.test(ad))return {ad};
+  if(typeof ad==='string' && /^image-[0-9]{2,3}$/.test(ad) && Number.isInteger(slot) && slot>=1 && slot<=323)return {ad,slot};
   const game = query.get('game');
   const challenge = query.get('challenge');
   const state = query.get('state');
@@ -14,7 +16,7 @@ export function handoff(query) {
   return { game, challenge, state };
 }
 export function handoffPath(info) {
-  if(info?.ad)return '/ads?selected='+encodeURIComponent(info.ad)+(info.ad.startsWith('image-')?'&pick=image':'')+'#packages';
+  if(info?.ad)return '/ads?selected='+encodeURIComponent(info.ad)+(info.slot?'&pick=image&slot='+info.slot:'')+'#packages';
   return info ? '/api/authorize?' + new URLSearchParams(info) : '/account';
 }
 export async function signedIn(cookies) {

@@ -2,13 +2,22 @@
  const hub='https://balagan.live',mount=document.querySelector('#mount');
  const message=(type,height)=>parent.postMessage({sponsor:type,height},'*');
  const video=location.hash==='#video';
- const {subscribed,hidden,rows}=await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
+ const {subscribed,hidden,rows,availableSlots=[]}=await fetch('/api/sponsors/feed?format='+(video?'video':'image')).then(r=>r.json());
  const media=(r,n=0)=>'/api/sponsors/media?'+new URLSearchParams({id:r.id,n});
- const log=(r,event)=>r.id!=='buy'&&navigator.sendBeacon('/api/sponsors/event',new URLSearchParams({id:r.id,event}));
+ const log=(r,event)=>!r.open&&navigator.sendBeacon('/api/sponsors/event',new URLSearchParams({id:r.id,event}));
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
  const button=(label,fn)=>{const b=el('button',label);b.onclick=fn;return b};
  if(hidden||(!rows.length&&video))return message('close');
- if(!rows.length)rows.push({id:'buy',sponsor:'Buy an ad slot',link:hub+'/ads?pick=image#packages',count:0});
+ if(!video){
+  const empty=availableSlots.map(slot=>({id:'buy-'+slot,slot,open:true,sponsor:'Carriage '+slot,link:hub+'/ads?pick=image&slot='+slot+'#packages',count:0}));
+  if(rows.length){
+   // Mix actual open positions into the rotation without burying paid campaigns among empty carriages.
+   const show=empty.slice(0,rows.length);
+   const sequence=rows.flatMap((row,index)=>show[index]?[row,show[index]]:[row]);
+   rows.splice(0,rows.length,...sequence);
+  }else rows.push(...empty);
+  if(!rows.length){const stock=el('a','All ad carriages are held or live.');stock.href=hub+'/ads';stock.target='_top';mount.append(stock);message('rail',60);return;}
+ }
  if(video){
   if(Date.now()-Number(localStorage.getItem('bal-ad-last')||0)<1800000)return message('close');
   let pool=rows.filter(r=>r.id!==localStorage.getItem('bal-ad-id'));if(!pool.length)pool=rows;
@@ -39,7 +48,7 @@
   mount.append(box);box.onclose=()=>{box.remove();open=false;message('rail',60)};box.showModal();
  };
  const seen=new Set(),observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.5&&!seen.has(e.target.dataset.id)){seen.add(e.target.dataset.id);log({id:e.target.dataset.id},'impression')}}),{threshold:.5});
- function append(){const r=rows[first++%rows.length],b=button(Array.from(r.sponsor).slice(0,35).join(''),()=>{if(r.id==='buy'){if(parent===window)location.href=r.link;else parent.postMessage({sponsor:'buy-image'},'*');}else display(r)});b.className='wagon';b.onpointerenter=e=>{if(e.pointerType==='mouse'&&r.id!=='buy')previewTimer=setTimeout(()=>display(r),600)};b.onpointerleave=()=>clearTimeout(previewTimer);b.dataset.id=r.id;if(r.id==='buy'){b.classList.add('wagon-available');b.prepend(el('span','+'));}else{const img=el('img');img.src=media(r);img.alt='';b.prepend(img);observer.observe(b);}track.append(b)}
+ function append(){const r=rows[first++%rows.length],b=button(Array.from(r.sponsor).slice(0,35).join(''),()=>{if(r.open){if(parent===window)location.href=r.link;else parent.postMessage({sponsor:'buy-image',slot:r.slot},'*');}else display(r)});b.className='wagon';b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!r.open)previewTimer=setTimeout(()=>display(r),600)};b.onpointerleave=()=>clearTimeout(previewTimer);b.dataset.id=r.id;if(r.open){b.classList.add('wagon-available');b.prepend(el('span','+'));}else{const img=el('img');img.src=media(r);img.alt='';b.prepend(img);observer.observe(b);}track.append(b)}
  const fill=()=>{
   const minimum=windowEl.clientWidth+offset+520;
   while((!track.firstChild||track.scrollWidth<minimum)&&track.children.length<40)append();
