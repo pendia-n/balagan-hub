@@ -43,7 +43,7 @@ export default {
     }
     if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
     if (path === '/roamy-furniture') {
-      if (game !== 'tiny-roamy' || !['sofa','tv','bed','table','stove','basket','board','rug','lamp','plant'].includes(info.slot)) {
+      if (game !== 'tiny-roamy' || !['sofa','tv','bed','table','stove','basket','board','rug','lamp','plant','painting','vase','david'].includes(info.slot)) {
         return response({error:'furniture'},400);
       }
       const item = 'roamy-' + info.slot;
