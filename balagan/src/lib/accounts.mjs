@@ -15,6 +15,7 @@ const hosts = Object.freeze({
   'comfort-foods': 'comfor-eat.balagan.live',
   'all-ways-luck': 'allways-luck.balagan.live',
   'organic-telegram': 'no-telegram.balagan.live',
+  'tiny-roamy': 'tiny-roamy.balagan.live',
   'word-magic': 'word-spell.balagan.live',
   'pair-us': 'pair-us.balagan.live',
   'weight-crack': 'weight-crack.balagan.live',
