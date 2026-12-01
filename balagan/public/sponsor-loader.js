@@ -9,6 +9,7 @@
   const close=()=>{window.removeEventListener('message',onMessage);f.remove()};
   function onMessage(e){if(e.origin!==hub||e.source!==f.contentWindow)return;const type=e.data?.sponsor;
    if(type==='close')close();
+   if(type==='buy-image')location.assign(hub+'/ads?pick=image#packages');
    if(type==='rail')f.style.cssText=compact?'display:block;flex:0 0 100%;width:100%;height:60px;border:0;position:relative;':'display:block;width:100%;height:60px;border:0;position:relative;';
    if(type==='rail'&&compact&&header)header.style.flexWrap='wrap';
    if(type==='gallery'||type==='video')f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483640;background:#201827;';

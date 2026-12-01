@@ -7,6 +7,7 @@ const user=(await signedIn(Astro.cookies))?.user;
 const member=await plan(bindings.DB,user?.id);
 const hidden=user&&(await bindings.DB.prepare('SELECT hidden FROM ad_settings WHERE owner=?').bind(user.id).first())?.hidden;
 const rows=user?(await bindings.DB.prepare("SELECT c.*, (SELECT group_concat(event||' '||total, ', ') FROM (SELECT event,sum(count) total FROM ad_views WHERE campaign=c.id GROUP BY event)) stats FROM ad_campaigns c WHERE owner=? AND state!='checkout' ORDER BY created DESC LIMIT 100").bind(user.id).all()).results:[];
+const picker=Astro.url.searchParams.get('pick');
 const selected=Astro.url.searchParams.get('selected');
 const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_review:'Under review',queued:'Approved · Waiting for space',paid:'Live'};
 ---
@@ -14,12 +15,18 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 <section class="ad-hero"><div><h1>Advertise on Balagan</h1><p>Put your product on the image train across Balagan games, or show a video when players return to the hub.</p><a class="button" href="#packages">See ad packages</a></div><img src="/arcade/tiny-roamy.jpg" alt="Tiny Roamy, one of the games on Balagan" /></section>
 <section id="packages" class="ad-section">
 <h2>Choose your placement</h2>
+<button type="button" class="image-picker-toggle">See six image packages</button>
 <div class="ad-packages">
 {Object.entries(rates).map(([format,prices])=><article>
 <h3>{format==='image'?'Image train':'Return video'}</h3>
 <p>{format==='image'?'A carriage with your cover, title and clickable gallery. Upload up to five images, 5 MB each.':'A video shown after a game when players return to Balagan. Upload one MP4 up to three minutes.'}</p>
 {format==='image'&&<a href="/sponsor-frame.html?sample=1#image" target="_blank" rel="noopener">Preview an image ad</a>}
 {format==='video'&&!member&&<p>Requires an active Balagan subscription.</p>}
+{format==='image'&&<dialog id="image-packages" data-auto={picker==='image'?'yes':'no'}><h3>Image ad packages</h3><div class="image-package-list">
+{Object.entries(prices).map(([hours,price])=>{const held=rows.some(row=>row.format==='image'&&row.hours===Number(hours)&&['paid_draft','paid_review','changes','queued'].includes(row.state));return <div><span>{hours} hours</span>{user
+ ? <form method="post" action="/api/sponsors/checkout"><input type="hidden" name="format" value="image"/><input type="hidden" name="hours" value={hours}/><button disabled={held}>{held?'Selected':'Buy · $'+price.toLocaleString('en-US')}</button></form>
+ : <a class="button" href={'/signin?ad=image-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</div>})}
+</div><button type="button" class="image-picker-close">Close</button></dialog>}
 <ul>{Object.entries(prices).map(([hours,price])=><li class:list={{selected:selected===format+'-'+hours}}><span>{hours} hours</span>{user
  ? <form method="post" action="/api/sponsors/checkout"><input type="hidden" name="format" value={format}/><input type="hidden" name="hours" value={hours}/><button disabled={format==='video'&&!member}>Buy · ${price.toLocaleString('en-US')}</button></form>
  : <a class="button" href={'/signin?ad='+format+'-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</li>)}</ul>
@@ -46,6 +53,12 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 </section>}
 </Layout>
 <script>
+const picker=document.querySelector<HTMLDialogElement>('#image-packages');
+if(picker){
+ document.querySelector('.image-picker-toggle')?.addEventListener('click',()=>picker.showModal());
+ picker.querySelector('.image-picker-close')?.addEventListener('click',()=>picker.close());
+ if(picker.dataset.auto==='yes')picker.showModal();
+}
 for(const form of document.querySelectorAll('form[enctype="multipart/form-data"]')){
  const input=form.querySelector('input[type=file]'),preview=form.querySelector('.ad-preview');
  const urls=[];
@@ -60,5 +73,6 @@ for(const form of document.querySelectorAll('form[enctype="multipart/form-data"]
 </script>
 <style>
 .ad-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;padding:clamp(1.25rem,5vw,4rem);background:#222537;color:#fff4db;border-radius:20px}.ad-hero h1{font-family:Georgia,serif}.ad-hero img{width:100%;border-radius:11px}.ad-section{margin:3rem 0}.ad-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.ad-packages article,.ad-order{padding:clamp(1rem,3vw,2rem);background:#fffaf6;border:1px solid #d5bdcc;border-radius:15px;margin-bottom:1rem}.ad-packages ul{list-style:none;padding:0}.ad-packages li{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #e6d9e2;padding:.65rem 0}.ad-packages form button{margin:0}.ad-order textarea{display:block;width:100%;min-height:6rem;padding:.75rem;font:inherit}.ad-preview{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.ad-preview img,.ad-preview video{width:min(120px,100%);object-fit:contain}input[type=checkbox]{display:inline;width:auto}.ad-packages .selected{background:#ffedc9;padding-inline:.6rem}.ad-packages button:disabled{opacity:.55}
+#image-packages{width:min(540px,calc(100vw - 32px));padding:1.4rem;border:1px solid #c2a6b8;border-radius:16px;background:#fff8ee;color:#30143c}#image-packages::backdrop{background:#2515279c}.image-package-list>div{display:flex;align-items:center;justify-content:space-between;padding:.4rem;border-top:1px solid #e8d9df}.image-picker-close{margin-top:1rem}.image-picker-toggle{margin-bottom:1rem}
 @media(max-width:680px){.ad-hero,.ad-packages{grid-template-columns:1fr}}
 </style>
