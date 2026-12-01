@@ -7,8 +7,17 @@ Balagan is a browser-game hub, a shared account and wallet, and an advertising s
 - Browse games from the hub. Games with free modes let people evaluate the controls and tone before spending. A Balagan account is used where a game charges tokens, awards tokens, or saves account-linked progress.
 - Check the shared wallet for balances, offers, and the latest 100 credits and settled charges. Use the public [reward guide](https://balagan.live/earn) to compare activity fees and rewards.
 - In Tiny Roamy, open a seeded room, complete daily chores, visit another room, leave a letter, or use tokens to furnish your space. The daily deck ranges from 20 to 56 chores.
-- Buy an ad slot at [Balagan Ads](https://balagan.live/ads). Signed-in users can buy image placements. Video purchases require an active Balagan subscription. The buyer pays in Stripe, adds creative in My Ads, and submits it for review. Purchased time starts when the approved campaign is activated.
-- The image train uses the first uploaded image as the cover and a title up to 35 characters. An ad can carry five images of up to 5 MB each. Video accepts one MP4 up to 180 seconds. Simultaneous active caps are 323 image campaigns and 232 video campaigns. Expired media is removed from R2 by the scheduled cleanup. Empty carriages offer available slots. They have no preview or paid impression.
+- Buy an ad slot at [Balagan Ads](https://balagan.live/ads). Signed-in users choose a numbered image carriage before opening its six packages. Video purchases require an active Balagan subscription. Checkout reserves inventory, so two buyers cannot pay for the same carriage. On confirmation, the booked carriage appears in My Ads, where the buyer adds creative and submits it for review. Cancelling Stripe Checkout releases the carriage when Stripe confirms expiry. Purchased time starts when the approved campaign is activated.
+- The image train uses the first uploaded image as the cover and a title up to 35 characters. An ad can carry five images of up to 5 MB each. Video accepts one MP4 up to 180 seconds. Inventory caps are 323 numbered image carriages and 232 video placements, including reservations and campaigns waiting to go live. Expired media is removed from R2 by the scheduled cleanup. Empty carriages offer available slots. They have no preview or paid impression.
+
+## Gameplay updates
+
+- Echo Deep and Drift Liner have first-person and chase cameras. Echo Deep restores 10% health after two minutes of movement without damage and awards five tokens per ten active minutes. Drift Liner uses hull damage and lets the river and obstacles build in intensity over an endless run.
+- Parcel Fly uses one angled 2.5D scene throughout the run. A failed courier asset request leaves a fallback character, and the menu offers a retry if WebGL fails. The longer routes use both axes and progress to a lift for the final summit.
+- Snow Rescue continues beyond the first five ridges. A run allows up to two lantern revives for ten coins each. Clearing 50 ridges without a revive pays five tokens once.
+- No Telegram City now generates a larger city, traffic and successive delivery and pickup stops. Word Magic varies its rival silhouettes and health by level band and carries the player's remaining health percentage after level 80.
+- Mosslight Cove adds distinct island districts and budgets distant rendering. Curious Marvel lets you paint one quadrant alongside three machine-painted quadrants and download the result.
+- Comfort Food keeps its own soundtrack and requires movement to finish the scramble. The bowl stages kiwi on the cutting board before placement. Tiny Roamy generates its ingredients and cleaning targets from reusable models. Its chore pad moves the tool in the room so a wipe removes visible grime. Painting uses the player’s pointer strokes.
 
 ## How tokens enter and leave the wallet
 
@@ -58,4 +67,7 @@ This evaluation describes expected behavior from the current rules. It does not 
 - Pack and membership prices live in [offers.mjs](balagan/src/lib/offers.mjs).
 - Campaign packages and scheduled activation live in [sponsors.mjs](balagan/src/lib/sponsors.mjs).
 - The advertising storefront is served at /ads. The public media and soundtrack files are served from the Balagan R2 bucket.
-- Production browser verification, isolated settlement tests, and live payment verification are separate checks. An isolated payment-event replay proves state transitions under that fixture, while an actual paid campaign requires a separate authorized transaction from checkout through serving and expiry.
+- The production ad picker was exercised at 390 CSS pixels through numbered carriage selection, all six image packages, and the sign-in handoff. A local checkout fixture exercised simultaneous buyers, payment confirmation, expiry, cancellation, membership, both inventory caps, and R2 deletion. No real funds were moved during verification.
+- The isolated account flow exercised signup, welcome credit on the wallet, and native logout. The wallet Worker and the public hub were deployed separately.
+- A browser replay used the production Parcel Fly controls to complete a full practice delivery. Isolated game tests cover fifth-delivery settlement and Snow Rescue's one-time 50-ridge award. The Snow Rescue award replay supplied accepted physics inputs from a fixture.
+- Performance can vary with hardware. Browser and rule checks leave real-phone audio, full-length paid runs on production, and visual acceptance of the procedural scenes open.
