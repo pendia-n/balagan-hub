@@ -13,7 +13,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor'].includes(path)) return response({error:'route'}, 404);
+    if (!['/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -56,7 +56,7 @@ export default {
       return response({balance:await balance(DB,userId,now),cost:entry.cost});
     }
     if (path === '/entry') {
-      if (!['echo-deep','air-death','parcel-float','mosslight-cove','pair-us','word-magic','organic-telegram'].includes(game)) return response({error:'game'}, 400);
+      if (!['echo-deep','air-death','parcel-float','drift-liner','mosslight-cove','pair-us','word-magic','organic-telegram'].includes(game)) return response({error:'game'}, 400);
       await refill(DB,userId,now);
       const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
       if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)}, 402);
@@ -93,6 +93,21 @@ export default {
         .bind(key,now,game,userId,runId).run();
       const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry'},409);
+    }
+    if (path === '/drift-reward') {
+      if (game !== 'drift-liner' || !Number.isSafeInteger(milestone) || milestone < 1 || milestone > 230) {
+        return response({error:'milestone'},400);
+      }
+      const raceDay = new Date(Date.now() + 2 * 3600000 + 55 * 60000).toISOString().slice(0,10);
+      const key = 'drift-reward:' + raceDay + ':' + runId + ':' + milestone + ':' + userId;
+      const prefix = 'drift-reward:' + raceDay + ':%:' + userId;
+      await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,1,NULL,? FROM users WHERE id=? AND EXISTS (
+          SELECT 1 FROM game_entries WHERE game='drift-liner' AND user_id=? AND round_id=? AND state='spent' AND cost=10
+        ) AND (SELECT COALESCE(sum(amount),0) FROM token_grants WHERE id LIKE ?) < 230`)
+        .bind(key,now,userId,userId,runId,prefix).run();
+      const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+      return grant ? response({amount:grant.amount}) : response({error:'entry-or-daily-cap'},409);
     }
     if (path.startsWith('/luck-')) {
       if (game !== 'all-ways-luck') return response({error:'game'},400);
