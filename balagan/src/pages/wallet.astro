@@ -3,6 +3,7 @@ import Balagan from '../layouts/Balagan.astro';
 import OfferCards from '../components/OfferCards.astro';
 import { bindings, signedIn } from '../lib/hub.mjs';
 import { balance } from '../lib/wallet.mjs';
+import { dailyWindow } from '../lib/free-credits.mjs';
 import { reconcileCheckout, refill } from '../lib/fulfill.mjs';
 export const prerender = false;
 const current = await signedIn(Astro.cookies);
@@ -16,6 +17,9 @@ if (Astro.url.searchParams.get('checkout') === 'complete' && order) {
 }
 await refill(bindings.DB,current.user.id);
 const funds = await balance(bindings.DB,current.user.id);
+const window=dailyWindow(Math.floor(Date.now()/1000));
+const daily=await bindings.DB.prepare(`SELECT g.amount-COALESCE((SELECT sum(a.amount) FROM token_allocations a JOIN game_entries e ON e.id=a.entry_id WHERE a.grant_id=g.id AND e.state IN ('reserved','spent')),0) AS remaining FROM token_grants g WHERE g.id=?`).bind('promo:daily:'+window.start+':'+current.user.id).first();
+const dailyRemaining=daily?.remaining??0;
 const {results:history}=await bindings.DB.prepare(`
   SELECT id,game,cost AS amount,created_at,'debit' AS direction
   FROM game_entries WHERE user_id=? AND state='spent' AND cost>0
@@ -49,6 +53,11 @@ const entryLabel=row=>{
 ---
 <Balagan title="Your Balagan wallet">
 <h1 data-l10n="Your wallet">Your wallet</h1>
+<section class="daily-credit" data-daily-expires={window.end*1000} aria-label="Daily credit">
+  <div><strong>{dailyRemaining} daily tokens remaining</strong><span>Purchased and earned balance · {funds-dailyRemaining} tokens</span></div>
+  <p>Unused daily credit expires at the next refill.</p>
+  <p>Next refill · 00:05 UTC+3 · <time datetime={new Date(window.end*1000).toISOString()}>{new Date(window.end*1000).toISOString().slice(0,16).replace('T',' ')} UTC</time></p>
+</section>
 <div class="panel"><h2 data-l10n="{count} tokens" data-l10n-count={funds}>{funds} tokens</h2><p data-l10n="Use Balagan tokens to play Echo Deep, Wemember, Sorriest and Barara or publish on Thiskicks.">Use Balagan tokens to play Echo Deep, Wemember, Sorriest and Barara or publish on Thiskicks.</p></div>
 {checkoutState === 'paid' && <p class="notice" role="status" data-l10n="Payment confirmed. Your tokens are in your wallet.">Payment confirmed. Your tokens are in your wallet.</p>}
 {(checkoutState === 'pending' || Astro.url.searchParams.has('checkout') && !order) &&
@@ -66,7 +75,18 @@ const entryLabel=row=>{
 <p>Up to 100 recent credits and settled charges. Times are shown in UTC.</p>
 {history.length?<ol>{history.map(row=><li><div><strong>{entryLabel(row)}</strong><time datetime={new Date(row.created_at*1000).toISOString()}>{new Date(row.created_at*1000).toISOString().slice(0,16).replace('T',' ')}</time></div><b class:list={{credit:row.direction==='credit'}}>{row.direction==='credit'?'+':'−'}{row.amount}</b></li>)}</ol>:<p>No token activity yet.</p>}
 </section>
+<script is:inline data-astro-rerun>
+(()=>{
+ const panel=document.querySelector('[data-daily-expires]');if(!panel)return;
+ const expiry=Number(panel.dataset.dailyExpires);
+ const refresh=()=>{if(location.pathname==='/wallet'&&Date.now()>=expiry&&!document.hidden)location.reload();};
+ setTimeout(refresh,Math.min(86401000,Math.max(1000,expiry-Date.now()+1000)));
+ document.addEventListener('visibilitychange',refresh);
+})();
+</script>
 </Balagan>
 <style>
+.daily-credit{padding:1.2rem 1.4rem;border:1px solid #d5bdcf;border-radius:14px;background:#fff8ee;margin-bottom:1.4rem}.daily-credit strong{display:block;font-size:1.3rem}.daily-credit span{display:block;margin-top:.3rem}.daily-credit p{margin:.5rem 0 0;font-size:.94rem}
+
 .wallet-history{margin-top:3rem}.wallet-history ol{list-style:none;padding:0;max-width:680px;background:#fff8ee;border:1px solid #d6bad0;border-radius:12px}.wallet-history li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 1rem}.wallet-history li+li{border-top:1px solid #ebd8e6}.wallet-history time{display:block;color:#624e66;font-size:.84rem}.wallet-history b{color:#8e2846;white-space:nowrap}.wallet-history .credit{color:#17643e}
 </style>
