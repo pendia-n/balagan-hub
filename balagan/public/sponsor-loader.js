@@ -26,7 +26,8 @@
  const playing=()=>document.body.dataset.playing==='true'||document.querySelector('[data-playing="true"]')||['#play','#game:not([hidden]):not(canvas)','.flight-tools','.duel-play','.island-hud'].some(selector=>visible(document.querySelector(selector)));
  window.addEventListener('message',e=>{if(e.origin===hub&&e.source===invite.contentWindow&&e.data?.pairInvite==='visible')hasInvite=e.data.visible;});
  setInterval(()=>{invite.style.display=hasInvite&&!playing()?'block':'none'},500);
- if(location.hostname==='pair-us.balagan.live'){const composer=document.createElement('iframe');composer.src=hub+'/pair-invites.html#compose';composer.title='Invite players to Pair Us';composer.style.cssText='width:100%;height:155px;border:0;margin-top:18px';const lobby=document.querySelector('#lobby');if(lobby)lobby.append(composer);}
+ const inviteGame={'pair-us.balagan.live':'pair-us','weight-crack.balagan.live':'weight-crack','height-lego.balagan.live':'height-lego'}[location.hostname];
+ if(inviteGame){const lobby=document.querySelector('#lobby');if(lobby){const composer=document.createElement('iframe');composer.src=hub+'/pair-invites.html#compose:'+inviteGame;composer.title='Invite players to '+inviteGame;composer.style.cssText='width:100%;height:155px;border:0;margin-top:18px';lobby.append(composer);}}
  frame('image');
  if(home)document.addEventListener('astro:page-load',()=>{if(!document.querySelector('[data-sponsor-frame=image]'))frame('image');});
  if(home&&location.pathname==='/'){
