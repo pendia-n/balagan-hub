@@ -23,7 +23,7 @@
  const invite=document.createElement('iframe');invite.src=hub+'/pair-invites.html';invite.title='Pair Us invitations';invite.style.cssText='position:fixed;right:16px;bottom:18px;width:290px;height:90px;border:0;z-index:90;display:none';document.body.append(invite);
  let hasInvite=false;
  const visible=element=>element&&!element.hidden&&element.getBoundingClientRect().height>0&&getComputedStyle(element).display!=='none';
- const playing=()=>document.body.dataset.playing==='true'||document.querySelector('[data-playing="true"]')||['#play','#game:not([hidden]) .hud','.flight-tools','.duel-play','.island-hud'].some(selector=>visible(document.querySelector(selector)));
+ const playing=()=>document.body.dataset.playing==='true'||document.querySelector('[data-playing="true"]')||['#play','#game:not([hidden]):not(canvas)','.flight-tools','.duel-play','.island-hud'].some(selector=>visible(document.querySelector(selector)));
  window.addEventListener('message',e=>{if(e.origin===hub&&e.source===invite.contentWindow&&e.data?.pairInvite==='visible')hasInvite=e.data.visible;});
  setInterval(()=>{invite.style.display=hasInvite&&!playing()?'block':'none'},500);
  if(location.hostname==='pair-us.balagan.live'){const composer=document.createElement('iframe');composer.src=hub+'/pair-invites.html#compose';composer.title='Invite players to Pair Us';composer.style.cssText='width:100%;height:155px;border:0;margin-top:18px';const lobby=document.querySelector('#lobby');if(lobby)lobby.append(composer);}

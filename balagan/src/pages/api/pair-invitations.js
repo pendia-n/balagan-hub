@@ -3,7 +3,13 @@ import {daily} from '../../lib/pair-schedule.mjs';
 export const prerender=false;
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 async function prune(){await bindings.DB.prepare('DELETE FROM pair_invitations WHERE expires<=unixepoch()').run();}
-export async function GET(){await prune();const {results}=await bindings.DB.prepare('SELECT id,username,message FROM pair_invitations ORDER BY id DESC LIMIT 10').all();return json({messages:results.reverse()});}
+export async function GET({url}){
+ const finished=url.searchParams.get('finished');
+ if(finished&&/^(animal:)?[0-9]{13}$/.test(finished)){
+  const response=await fetch('https://pair-us.balagan.live/api/round-ended?round='+encodeURIComponent(finished));
+  if(response.ok&&(await response.json()).ended)await bindings.DB.prepare('DELETE FROM pair_invitations WHERE round=?').bind(finished).run();
+ }
+ await prune();const {results}=await bindings.DB.prepare('SELECT id,username,message FROM pair_invitations ORDER BY id DESC LIMIT 10').all();return json({messages:results.reverse()});}
 export async function POST({request,url,cookies}){
  if(request.headers.get('Origin')!==url.origin)return json({error:'Invalid origin.'},403);
  const actor=await signedIn(cookies);if(!actor)return json({error:'Sign in to Balagan to invite players.'},401);
