@@ -703,5 +703,9 @@
   "max 10 tokens/day": "maximum de 10 jetons par jour",
   "Earned {count} tokens this run.": "Vous avez gagné {count} jetons pendant cette partie.",
   "Daily token limit reached. Keep playing without more rewards today.": "Limite quotidienne de jetons atteinte. Vous pouvez continuer à jouer sans en gagner davantage aujourd’hui.",
-  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "Gagnez 1 jeton toutes les cinq routes consécutives terminées, jusqu’à 10 jetons par jour UTC+3."
+  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "Gagnez 1 jeton toutes les cinq routes consécutives terminées, jusqu’à 10 jetons par jour UTC+3.",
+  "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "À partir du niveau 81, vos PV restants sont conservés. Les PV maximums du rival augmentent tous les 10 niveaux.",
+  "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "Tous les 20 niveaux après le niveau 100 rapportent 5 jetons. Les parties payantes n’ont pas de limite de niveau.",
+  "Element strengths": "Force des éléments",
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Une partie payante par jour UTC. Terminer les niveaux 20, 60, 80 et 100 rapporte respectivement 5, 15, 30 et 80 jetons."
 }

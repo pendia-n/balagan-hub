@@ -703,5 +703,9 @@
   "max 10 tokens/day": "máximo de 10 fichas por dia",
   "Earned {count} tokens this run.": "Você ganhou {count} fichas nesta partida.",
   "Daily token limit reached. Keep playing without more rewards today.": "Limite diário de fichas atingido. Você pode continuar jogando sem ganhar mais hoje.",
-  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "Ganhe 1 ficha a cada cinco rotas consecutivas concluídas, até 10 fichas por dia UTC+3."
+  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "Ganhe 1 ficha a cada cinco rotas consecutivas concluídas, até 10 fichas por dia UTC+3.",
+  "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "A partir do nível 81, o valor de HP restante é mantido. A vida máxima do rival aumenta a cada 10 níveis.",
+  "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "A cada 20 níveis após o nível 100, ganhas 5 fichas. As partidas pagas não têm limite de nível.",
+  "Element strengths": "Força dos elementos",
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Uma partida paga por dia UTC. Concluir os níveis 20, 60, 80 e 100 rende 5, 15, 30 e 80 fichas, respetivamente."
 }

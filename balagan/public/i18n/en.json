@@ -703,5 +703,9 @@
   "max 10 tokens/day": "max 10 tokens/day",
   "Earned {count} tokens this run.": "Earned {count} tokens this run.",
   "Daily token limit reached. Keep playing without more rewards today.": "Daily token limit reached. Keep playing without more rewards today.",
-  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day."
+  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.",
+  "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.",
+  "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.",
+  "Element strengths": "Element strengths",
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively."
 }

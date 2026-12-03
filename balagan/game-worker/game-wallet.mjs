@@ -146,13 +146,14 @@ export default {
     }
     if (path === '/word-reward') {
       const awards = {20:5,60:15,80:30,100:80};
-      if (game !== 'word-magic' || !Number.isInteger(milestone) || !Object.hasOwn(awards,milestone)) return response({error:'milestone'},400);
+      const amount = awards[milestone] ?? (milestone > 100 && milestone % 20 === 0 ? 5 : null);
+      if (game !== 'word-magic' || !Number.isInteger(milestone) || amount === null) return response({error:'milestone'},400);
       const paid=await DB.prepare(`SELECT 1 FROM game_entries
         WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=15`).bind(game,userId,runId).first();
       if(!paid)return response({error:'entry'},409);
       const key='word-reward:'+runId+':'+milestone+':'+userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
-        SELECT ?,id,?,NULL,? FROM users WHERE id=?`).bind(key,awards[milestone],now,userId).run();
+        SELECT ?,id,?,NULL,? FROM users WHERE id=?`).bind(key,amount,now,userId).run();
       const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'grant'},409);
     }

@@ -703,5 +703,9 @@
   "max 10 tokens/day": "1日最大10トークン",
   "Earned {count} tokens this run.": "今回のプレイで{count}トークン獲得しました。",
   "Daily token limit reached. Keep playing without more rewards today.": "本日のトークン獲得上限に達しました。プレイは続けられますが、本日は追加で獲得できません。",
-  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "ルートを5回連続で完了するごとに1トークン、UTC+3日ごとに最大10トークン獲得します。"
+  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "ルートを5回連続で完了するごとに1トークン、UTC+3日ごとに最大10トークン獲得します。",
+  "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "レベル81以降、残りHPの数値を次のレベルに引き継ぎます。ライバルの最大HPは10レベルごとに増加します。",
+  "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "レベル100以降、20レベルクリアするごとに5トークンを獲得します。有料ランにレベル上限はありません。",
+  "Element strengths": "属性の強さ",
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "UTC日ごとに有料ランは1回までです。レベル20、60、80、100のクリアでそれぞれ5、15、30、80トークンを獲得します。"
 }

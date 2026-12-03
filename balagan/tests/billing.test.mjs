@@ -297,12 +297,13 @@ test('Word Magic requires a paid run and settles each reward tier once',async t=
  assert.equal((await call('word-reward',20)).status,409);
  assert.equal((await (await call('entry')).json()).cost,15);
  assert.equal((await (await call('entry')).json()).cost,15);
- for(const [level,amount] of [[20,5],[60,15],[80,30],[100,80]]){
+ for(const [level,amount] of [[20,5],[60,15],[80,30],[100,80],[120,5],[140,5]]){
   assert.deepEqual(await (await call('word-reward',level)).json(),{amount});
   assert.deepEqual(await (await call('word-reward',level)).json(),{amount});
  }
  assert.equal((await call('word-reward',99)).status,400);
- assert.deepEqual(await (await call('balance')).json(),{balance:145});
+ assert.equal((await call('word-reward',110)).status,400);
+ assert.deepEqual(await (await call('balance')).json(),{balance:155});
 });
 
 test('Comfort Foods credits a qualifying receipt only once',async t=>{

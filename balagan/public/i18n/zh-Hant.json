@@ -703,5 +703,9 @@
   "max 10 tokens/day": "每日最多 10 枚代幣",
   "Earned {count} tokens this run.": "本局獲得 {count} 枚代幣。",
   "Daily token limit reached. Keep playing without more rewards today.": "已達今日代幣獎勵上限，仍可繼續遊玩，但今天不再獲得代幣。",
-  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "每連續完成五條路線獲得 1 枚代幣，每個 UTC+3 日最多 10 枚。"
+  "1 token per five consecutive completed routes, up to 10 tokens per UTC+3 day.": "每連續完成五條路線獲得 1 枚代幣，每個 UTC+3 日最多 10 枚。",
+  "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "第 81 關起會保留剩餘的 HP 數值。對手的最大生命值每 10 關提高。",
+  "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "100 級後，每再通過 20 級可獲得 5 枚代幣。付費挑戰沒有等級上限。",
+  "Element strengths": "元素強度",
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "每個 UTC 日可進行一次付費挑戰。通過第 20、60、80、100 關，分別可獲得 5、15、30、80 枚代幣。"
 }
