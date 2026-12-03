@@ -71,8 +71,12 @@ export default {
         return response({ok:true});
       }
       await refill(DB,userId,now);
-      const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
-      return entry && entry.state !== 'released' ? response({cost:entry.cost}) : response({error:'balance'},402);
+      const entry = await reserveEntry(DB,{userId,game,roundId:runId,dailyLimit:5},now);
+      if(entry&&entry.state!=='released')return response({cost:entry.cost});
+      const dayStart=Math.floor((now+175*60)/86400)*86400-175*60;
+      const usage=await DB.prepare("SELECT count(*) AS count FROM game_entries WHERE user_id=? AND game='pair-us' AND state!='released' AND created_at>=?")
+        .bind(userId,dayStart).first();
+      return (usage?.count??0)>=5?response({error:'daily_limit'},429):response({error:'balance'},402);
     }
     if (path === '/cooking-reward') {
       if (game !== 'comfort-foods') return response({error:'game'},400);
@@ -158,7 +162,7 @@ export default {
       return grant ? response({amount:grant.amount}) : response({error:'grant'},409);
     }
     if (path === '/social-reward') {
-      const amounts = {'pair-us':[10,25], 'weight-crack':[5,15], 'height-lego':[5,15]};
+      const amounts = {'pair-us':[5,10,20,25], 'weight-crack':[5,15], 'height-lego':[5,15]};
       if (!Object.hasOwn(amounts,game) || !amounts[game].includes(info.amount)) return response({error:'reward'},400);
       const key = 'social-reward:' + game + ':' + runId + ':' + userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)

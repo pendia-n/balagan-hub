@@ -312,6 +312,24 @@ test('scheduled arcade fees and rewards settle once',async t=>{
  assert.deepEqual(await (await call('balance')).json(),{balance:45});
 });
 
+test('Pair Us caps live entries at five per UTC+3 day and accepts animal awards',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t),userId=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'paircap','fixture',0);
+ sql.prepare('INSERT INTO token_grants(id,user_id,amount,created_at) VALUES(?,?,?,?)').run('pair-cap-pack',userId,100,now);
+ const call=(path,runId,body={})=>wallet.fetch(new Request('https://wallet.internal/'+path,{
+  method:'POST',body:JSON.stringify({game:'pair-us',userId,runId,...body})
+ }),{DB:db});
+ for(let i=0;i<5;i++){
+  const runId=crypto.randomUUID();
+  assert.equal((await call('pair-hold',runId)).status,200);
+  assert.equal((await call('pair-settle',runId,{outcome:'spent'})).status,200);
+ }
+ assert.equal((await call('pair-hold',crypto.randomUUID())).status,429);
+ assert.deepEqual(await (await call('social-reward',crypto.randomUUID(),{amount:5})).json(),{amount:5});
+ assert.deepEqual(await (await call('social-reward',crypto.randomUUID(),{amount:20})).json(),{amount:20});
+});
+
 test('Word Magic requires a paid run and settles each reward tier once',async t=>{
  const {default:wallet}=await import('../game-worker/game-wallet.mjs');
  const {db,sql}=fixture(t),userId=crypto.randomUUID(),runId=crypto.randomUUID();

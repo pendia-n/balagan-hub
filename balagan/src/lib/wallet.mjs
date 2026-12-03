@@ -16,10 +16,11 @@ export async function balance(db, userId, now=timestamp()) {
   return result.results[0].total;
 }
 
-export async function reserveEntry(db, {userId, game, roundId}, now=timestamp()) {
+export async function reserveEntry(db, {userId, game, roundId, dailyLimit=null}, now=timestamp()) {
   if (!Object.hasOwn(prices,game) || typeof roundId!=='string' || !/^[a-f0-9-]{36}$/.test(roundId)) throw new Error('Invalid game round');
   const id = crypto.randomUUID();
   const date = new Date(now*1000).toISOString().slice(0,10);
+  const dayStart = Math.floor((now + 175 * 60) / 86400) * 86400 - 175 * 60;
   const free = game==='wemember' ? date : null;
   const reserve = db.prepare(`
     WITH free AS (
@@ -32,10 +33,13 @@ export async function reserveEntry(db, {userId, game, roundId}, now=timestamp())
     )
     INSERT INTO game_entries (id,user_id,game,round_id,cost,free_day,state,created_at)
     SELECT ?,?,?,?,cost,day,'reserved',? FROM eligible
-    WHERE cost=0 OR ?<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`))
+    WHERE (cost=0 OR ?<=(SELECT COALESCE(sum(remaining),0) FROM (`+availableGrants+`)))
+      AND (? IS NULL OR EXISTS(SELECT 1 FROM game_entries WHERE user_id=? AND game=? AND round_id=?)
+        OR (SELECT count(*) FROM game_entries WHERE user_id=? AND game=? AND state!='released' AND created_at>=?) < ?)
     ON CONFLICT(user_id,game,round_id) DO NOTHING
   `).bind(free,free,userId,game,free,prices[game],
-    id,userId,game,roundId,now,game==='all-ways-luck'?15:prices[game],userId,now,now);
+    id,userId,game,roundId,now,game==='all-ways-luck'?15:prices[game],userId,now,now,
+    dailyLimit,userId,game,roundId,userId,game,dayStart,dailyLimit);
   await db.batch([dailyCredit(db,userId,now),reserve,allocateTokens(db,userId,id,now)]);
   return db.prepare('SELECT id,state,cost,free_day FROM game_entries WHERE user_id=? AND game=? AND round_id=?')
     .bind(userId,game,roundId).first();
