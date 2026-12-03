@@ -756,5 +756,6 @@
   "Loss 2 of 3. Your run continues.": "Loss 2 of 3. Your run continues.",
   "Three losses. Run over.": "Three losses. Run over.",
   "Run ended.": "Run ended.",
-  "Losses": "Losses"
+  "Losses": "Losses",
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap."
 }

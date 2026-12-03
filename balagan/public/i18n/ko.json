@@ -756,5 +756,6 @@
   "Loss 2 of 3. Your run continues.": "3번 중 2번 패배했습니다. 게임은 계속됩니다.",
   "Three losses. Run over.": "세 번 패배했습니다. 게임 종료.",
   "Run ended.": "게임이 종료되었습니다.",
-  "Losses": "패배"
+  "Losses": "패배",
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "100레벨마다 보상이 반복됩니다. 각 주기의 20레벨 +5, 60레벨 +15, 80레벨 +30, 100레벨 +80토큰입니다. 유료 플레이에는 레벨 제한이 없습니다."
 }

@@ -756,5 +756,6 @@
   "Loss 2 of 3. Your run continues.": "2 de 3 derrotas. La partida continúa.",
   "Three losses. Run over.": "Tres derrotas. Partida terminada.",
   "Run ended.": "Partida terminada.",
-  "Losses": "Derrotas"
+  "Losses": "Derrotas",
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Cada ciclo de 100 niveles repite las recompensas: +5 en el nivel 20, +15 en el 60, +30 en el 80 y +80 en el 100. Las partidas de pago no tienen límite de nivel."
 }

@@ -756,5 +756,6 @@
   "Loss 2 of 3. Your run continues.": "2回目の敗北（全3回）。ランは続きます。",
   "Three losses. Run over.": "3回敗北。ラン終了。",
   "Run ended.": "ランが終了しました。",
-  "Losses": "敗北"
+  "Losses": "敗北",
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "100レベルごとに報酬が繰り返されます。各周期のレベル20で+5、60で+15、80で+30、100で+80トークン。有料プレイにレベル上限はありません。"
 }

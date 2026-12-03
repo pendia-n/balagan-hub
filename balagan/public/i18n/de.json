@@ -756,5 +756,6 @@
   "Loss 2 of 3. Your run continues.": "Niederlage 2 von 3. Der Lauf geht weiter.",
   "Three losses. Run over.": "Drei Niederlagen. Lauf beendet.",
   "Run ended.": "Lauf beendet.",
-  "Losses": "Niederlagen"
+  "Losses": "Niederlagen",
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Alle 100 Level wiederholen sich die Belohnungen: +5 bei Level 20, +15 bei 60, +30 bei 80 und +80 bei 100 im jeweiligen Zyklus. Bezahlte Durchläufe haben kein Levellimit."
 }
