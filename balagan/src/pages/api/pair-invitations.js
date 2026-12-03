@@ -4,7 +4,7 @@ export const prerender=false;
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const games={'pair-us':'https://pair-us.balagan.live','weight-crack':'https://weight-crack.balagan.live','height-lego':'https://height-lego.balagan.live','mosslight-cove':'https://mosslight-cove.balagan.live'};
 const landingHosts={'pair-us':'pair-us.balagan.live','weight-crack':'weight-crack.balagan.live','height-lego':'height-lego.balagan.live','mosslight-cove':'mosslight-cove.balagan.live'};
-async function prune(){await bindings.DB.prepare('DELETE FROM pair_invitations WHERE expires<=unixepoch()').run();}
+async function prune(){await bindings.DB.prepare('DELETE FROM pair_invitations WHERE expires<=unixepoch() OR (shown=1 AND shown_until<=unixepoch())').run();}
 export async function GET({url}){
  await prune();
  let current=await bindings.DB.prepare('SELECT id,username,message,target_game,shown_until FROM pair_invitations WHERE shown=1 AND shown_until>unixepoch() ORDER BY id LIMIT 1').first();
@@ -15,7 +15,7 @@ export async function GET({url}){
    let ended=false;
    if(queued.target_game!=='mosslight-cove'&&games[queued.target_game])try{const response=await fetch(games[queued.target_game]+'/api/round-ended?round='+encodeURIComponent(queued.round));ended=response.ok&&(await response.json()).ended===true;}catch{}
    if(ended){await bindings.DB.prepare('DELETE FROM pair_invitations WHERE target_game=? AND round=?').bind(queued.target_game,queued.round).run();continue;}
-   current=await bindings.DB.prepare(`UPDATE pair_invitations SET shown=1,shown_until=unixepoch()+10 WHERE id=? AND NOT EXISTS(SELECT 1 FROM pair_invitations WHERE shown=1 AND shown_until>unixepoch()) RETURNING id,username,message,target_game,shown_until`).bind(queued.id).first();
+   current=await bindings.DB.prepare(`UPDATE pair_invitations SET shown=1,shown_until=unixepoch()+30 WHERE id=? AND NOT EXISTS(SELECT 1 FROM pair_invitations WHERE shown=1 AND shown_until>unixepoch()) RETURNING id,username,message,target_game,shown_until`).bind(queued.id).first();
    if(!current)current=await bindings.DB.prepare('SELECT id,username,message,target_game,shown_until FROM pair_invitations WHERE shown=1 AND shown_until>unixepoch() ORDER BY id LIMIT 1').first();
    if(current)break;
   }
@@ -31,8 +31,7 @@ export async function POST({request,url,cookies}){
  rounds.splice(0,rounds.length,...rounds.filter(r=>r.closes>now).sort((a,b)=>a.opens-b.opens));
  const round=rounds.find(r=>r.opens<=now)??rounds[0];await prune();
  if(!round)return json({error:'There is no upcoming round.'},409);
- const result=await bindings.DB.prepare(`INSERT INTO pair_invitations(owner,username,message,round,expires,target_game) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM pair_invitations WHERE owner=? AND created>unixepoch()-60)`).bind(actor.user.id,actor.user.username,message,round.id,Math.floor(round.closes/1000),target,actor.user.id).run();
- if(!result.meta.changes)return json({error:'Please wait one minute before sending another invitation.'},429);
- await bindings.DB.prepare('DELETE FROM pair_invitations WHERE id NOT IN (SELECT id FROM pair_invitations ORDER BY id DESC LIMIT 10)').run();
+ const result=await bindings.DB.prepare(`INSERT INTO pair_invitations(owner,username,message,round,expires,target_game) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM pair_invitations)<10 AND NOT EXISTS(SELECT 1 FROM pair_invitations WHERE owner=? AND created>unixepoch()-60)`).bind(actor.user.id,actor.user.username,message,round.id,Math.floor(round.closes/1000),target,actor.user.id).run();
+ if(!result.meta.changes){const recent=await bindings.DB.prepare('SELECT 1 AS recent FROM pair_invitations WHERE owner=? AND created>unixepoch()-60 LIMIT 1').bind(actor.user.id).first();return json({error:recent?'Please wait one minute before sending another invitation.':'The invitation line is full. Please try again when a message expires.'},429);}
  return json({sent:true});
 }
