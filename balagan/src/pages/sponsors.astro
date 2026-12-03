@@ -1,8 +1,10 @@
 ---
 import Layout from '../layouts/Balagan.astro';
 import {bindings,signedIn} from '../lib/hub.mjs';
-import {availableAdSlots,rates,plan,reconcileExpiredAdCheckouts} from '../lib/sponsors.mjs';
+import {availableAdSlots,rates as regularRates,adRates,promotionEnds,plan,reconcileExpiredAdCheckouts} from '../lib/sponsors.mjs';
 export const prerender=false;
+const rates=adRates();
+const promotional=Date.now()<promotionEnds;
 Astro.locals.cfContext?.waitUntil(reconcileExpiredAdCheckouts(bindings).catch(() => undefined));
 const user=(await signedIn(Astro.cookies))?.user;
 const member=await plan(bindings.DB,user?.id);
@@ -23,6 +25,7 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 <section class="store-intro"><div><h1>Advertise on Balagan</h1><p>Put your product on the image train across Balagan games, or show a video when players return to the hub.</p><a class="button" href="#packages">See ad packages</a></div><img src="/arcade/tiny-roamy.jpg" alt="Tiny Roamy, one of the games on Balagan" /></section>
 <section id="packages" class="store-section">
 <h2>Choose your placement</h2>
+{promotional&&<p class="notice">Launch prices until 3 January 2027, 03:33 UTC+8. Regular prices resume afterward. Ad purchases are non-refundable.</p>}
 {checkout==='failed'&&<p class="notice" role="alert">Checkout could not open. Choose a package to try again.</p>}
 {checkout==='opening'&&<p class="notice" role="status">Checkout is opening. Choose your package again in a moment.</p>}
 {checkout==='cancel-failed'&&<p class="notice" role="alert">Checkout could not close. Reopen your package or wait for Stripe to expire the session.</p>}
@@ -47,7 +50,7 @@ const labels={paid_draft:'Paid · Add your ad',changes:'Changes requested',paid_
 </div>}
 {format==='video'&&!videoSlots.length&&<p>All video slots are held or live.</p>}
 <ul>{Object.entries(prices).map(([hours,price])=><li class:list={{selected:selected===format+'-'+hours}}><span data-l10n="{count} hours" data-l10n-count={hours}>{hours} hours</span>{format==='image'||!videoSlots.length||!member
- ? <strong>${price.toLocaleString('en-US')}</strong>
+ ? <strong>{promotional&&<del>${regularRates[format][hours].toLocaleString('en-US')} </del>} ${price.toLocaleString('en-US')}</strong>
  : user ? <form method="post" action="/api/sponsors/checkout" data-astro-reload><input type="hidden" name="format" value={format}/><input type="hidden" name="hours" value={hours}/><button disabled={held(format,hours)}>{held(format,hours)?'Selected':'Buy · $'+price.toLocaleString('en-US')}</button></form>
  : <a class="button" href={'/signin?ad='+format+'-'+hours}>Sign in · ${price.toLocaleString('en-US')}</a>}</li>)}</ul>
 </article>)}

@@ -1,6 +1,9 @@
 import { stripe } from './stripe.mjs';
 
 export const rates={image:{10:100,15:145,30:280,72:530,104:777,168:999},video:{10:130,25:180,50:320,120:650,240:1200}};
+export const promotionEnds=Date.parse('2027-01-03T03:33:00+08:00');
+export const promotionRates={image:{10:10,15:15,30:20,72:50,104:77,168:99},video:{10:30,25:80,50:120,120:150,240:200}};
+export function adRates(at=Date.now()){return at<promotionEnds?promotionRates:rates;}
 export const capacity={image:323,video:232};
 const reservedStates="'checkout','paid_draft','paid_review','changes','queued','paid','held'";
 export async function releaseUnusedSlots(db){

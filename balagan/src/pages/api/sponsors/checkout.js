@@ -1,5 +1,5 @@
 import { bindings, signedIn } from '../../../lib/hub.mjs';
-import { availableAdSlots, capacity, paidAd, plan, rates, releaseUnusedSlots } from '../../../lib/sponsors.mjs';
+import { adRates, availableAdSlots, capacity, paidAd, plan, rates, releaseUnusedSlots } from '../../../lib/sponsors.mjs';
 import { checkoutParams, stripe } from '../../../lib/stripe.mjs';
 
 export const prerender = false;
@@ -69,7 +69,7 @@ export async function POST({ request, url, cookies }) {
  const db = bindings.DB;
  await releaseUnusedSlots(db);
  const owner = actor.user.id;
- const cents = rates[format][hours] * 100;
+ const cents = adRates()[format][hours] * 100;
  if (format === 'video' && !await plan(db, owner)) {
   return new Response('Video ads require an active Balagan subscription.', { status: 403 });
  }
