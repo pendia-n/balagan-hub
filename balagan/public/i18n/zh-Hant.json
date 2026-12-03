@@ -130,7 +130,7 @@
   "Slips": "滑倒次數",
   "Sign in to ride endless": "登入後開始無限派送",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "在五款快節奏桌上遊戲中擊敗莊家。輸一局，連勝就結束。",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "餘額達 15 枚代幣即可免費開始。第 1–5 局落敗扣 10 枚，第 6–10 局落敗扣 5 枚。單次挑戰每贏 30 局獲得 10 枚。",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "需要至少 15 枚代幣才能開始，開始免費。連續三次失敗即結束挑戰。第 1–5 局結束扣 10 枚，第 6–10 局扣 5 枚，第 10 局後結束不扣款。同一挑戰每贏 30 局可獲得 10 枚代幣。",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "在時間結束前送達包裹。跟隨金色標記，留意交通燈，車輛逼近時就跳躍。",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "單次派送不會獲得代幣。無限模式中，單次挑戰每完成 30 次派送可獲得 10 枚 Balagan 代幣。",
   "Three free tries per dish per day · Earn 5 above 90": "每道菜每天免費玩 3 次 · 超過 90 分賺 5 枚代幣",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "每個 UTC 日，每道食譜可免費嘗試三次。",
   "Score above 90 on an attempt to earn 5 tokens.": "單次挑戰超過 90 分可獲得 5 枚代幣。",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "需要至少 15 枚代幣，開始免費。最多暫扣 10 枚，直至扣款金額降至零或挑戰結算。",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "第 1–5 輪落敗扣 10 枚代幣，第 6–10 輪扣 5 枚，其後落敗不扣款。",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "同一趟挑戰累計贏得 30、60、90 場等，每個里程碑可獲得 10 枚代幣。",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "連續三次失敗即結束挑戰。第 1–5 局結束扣 10 枚代幣；第 6–10 局扣 5 枚；第 10 局後結束不扣款。",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "同一挑戰每贏 30 局可獲得 10 枚代幣。單次贏 100 局可獲得 30 枚。",
   "One delivery is free. An endless run costs 10 tokens.": "單次派送免費，無盡挑戰需 10 枚代幣。",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "同一趟無盡挑戰中每完成 30 次派送可獲得 10 枚代幣。",
   "Free practice or 15 tokens for one run per UTC day.": "練習免費，每個 UTC 日可花 15 枚代幣進行一次挑戰。",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "選擇真人或動物配對場。動物回合由系統分配物種，只有男女配對才算數。",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "免費試玩 · 每次即時參加需 5 枚代幣 · 每日最多 5 次",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "免費試玩；每次加入真人回合需 5 枚代幣。每個帳戶每個 UTC+3 日最多參加 Pair Us 即時回合 5 次。",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "真人場勝利時，仍在場的玩家獲得 10 枚代幣；最後一對每人獲得 25 枚。"
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "真人場勝利時，仍在場的玩家獲得 10 枚代幣；最後一對每人獲得 25 枚。",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "在五種快速桌上遊戲中擊敗莊家。連續失敗三次即結束挑戰。",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "選一張牌。翻到隱藏的小丑算一次失敗；連續失敗三次即結束挑戰。",
+  "Loss 1 of 3. Your run continues.": "已失敗 1 次，共 3 次。挑戰繼續。",
+  "Loss 2 of 3. Your run continues.": "已失敗 2 次，共 3 次。挑戰繼續。",
+  "Three losses. Run over.": "已失敗三次，挑戰結束。",
+  "Run ended.": "挑戰已結束。",
+  "Losses": "失敗次數"
 }

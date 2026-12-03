@@ -130,7 +130,7 @@
   "Slips": "転倒回数",
   "Sign in to ride endless": "ログインしてエンドレス配達",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "5種類のテーブルゲームでディーラーに挑戦。1敗で連勝終了です。",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "残高が15トークン以上あれば無料で開始できます。1～5ラウンドで負けると10、6～10ラウンドで負けると5トークンを失います。1回の挑戦で30勝ごとに10トークン獲得します。",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "開始には15トークン以上が必要です。参加は無料です。3回負けるとランが終了します。1～5ラウンドで終了すると10トークン、6～10ラウンドでは5トークンを失い、10ラウンド後はペナルティがありません。同じランで30勝ごとに10トークンを獲得します。",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "時間内に荷物を届けよう。金色の目印を追い、信号に注意し、車が迫ったらジャンプ。",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "単発配達ではトークンは獲得できません。エンドレスモードでは1回の挑戦で30件配達するごとにBalaganトークンを10個獲得します。",
   "Three free tries per dish per day · Earn 5 above 90": "各レシピ1日3回無料 · 90点超で5トークン",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "UTC 日ごとにレシピ1つにつき3回無料。",
   "Score above 90 on an attempt to earn 5 tokens.": "1回の挑戦で90点を超えると5トークン。",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "残高15トークンが必要です。開始は無料です。ペナルティがゼロになるかランが精算されるまで最大10トークンが保留されます。",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "1〜5ラウンドで負けると10トークン、6〜10ラウンドでは5トークン。それ以降の敗北は無料です。",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "同じランで30勝、60勝、90勝と30勝ごとに10トークンを獲得します。",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "3回負けるとランが終了します。1～5ラウンドで終了すると10トークン、6～10ラウンドでは5トークンを失い、10ラウンド後はペナルティがありません。",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "同じランで30勝ごとに10トークンを獲得します。1回で100勝すると30トークンです。",
   "One delivery is free. An endless run costs 10 tokens.": "配達1件は無料。エンドレスランは10トークンです。",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "同じエンドレスランで配達30件ごとに10トークンを獲得します。",
   "Free practice or 15 tokens for one run per UTC day.": "練習は無料。UTC 日ごとに1回、15トークンで挑戦できます。",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "人間または動物コートを選びます。動物ラウンドでは種類はシステムが割り当て、男女のペアだけが有効です。",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "無料デモ · ライブ参加ごとに5トークン · 1日最大5回",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "無料デモ、または人間のライブラウンドへの参加ごとに5トークンです。1アカウントにつきUTC+3の1日最大5回参加できます。",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "人間コートの勝利時に残っているプレイヤーは10トークン、最後のペアは1人25トークンを獲得します。"
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "人間コートの勝利時に残っているプレイヤーは10トークン、最後のペアは1人25トークンを獲得します。",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "5種類のテーブルゲームでディーラーに勝ちましょう。3回負けるとランが終了します。",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "カードを1枚選びます。隠れた道化師を引くと1敗。3回負けるとランが終了します。",
+  "Loss 1 of 3. Your run continues.": "1回目の敗北（全3回）。ランは続きます。",
+  "Loss 2 of 3. Your run continues.": "2回目の敗北（全3回）。ランは続きます。",
+  "Three losses. Run over.": "3回敗北。ラン終了。",
+  "Run ended.": "ランが終了しました。",
+  "Losses": "敗北"
 }

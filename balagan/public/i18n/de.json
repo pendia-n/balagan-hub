@@ -130,7 +130,7 @@
   "Slips": "Stürze",
   "Sign in to ride endless": "Für Endlosmodus anmelden",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "Schlag den Dealer in fünf schnellen Tischspielen. Eine Niederlage beendet die Serie.",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "Starte kostenlos mit 15 Token Guthaben. Eine Niederlage in Runde 1–5 kostet 10 Token, in Runde 6–10 5 Token. Je 30 Siege in einem Durchlauf bringen 10 Token.",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "Zum Start sind 15 Token Guthaben nötig; der Start ist kostenlos. Drei Niederlagen beenden den Lauf. Eine Niederlage in Runde 1–5 kostet 10 Token, in Runde 6–10 5; nach Runde 10 gibt es keine Strafe. Je 30 Siege in einem Lauf bringen 10 Token.",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "Liefere das Paket vor Ablauf der Zeit. Folge der goldenen Markierung, achte auf die Ampeln und spring, wenn Autos näher kommen.",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "Eine einzelne Lieferung bringt keine Token. Im Endlosmodus bringen je 30 Lieferungen in derselben Runde 10 Balagan-Token.",
   "Three free tries per dish per day · Earn 5 above 90": "Drei Gratisversuche je Rezept und Tag · 5 Token bei über 90",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "Drei kostenlose Versuche pro Rezept und UTC-Tag.",
   "Score above 90 on an attempt to earn 5 tokens.": "Über 90 Punkte in einem Versuch bringen 5 Token.",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "Ein Guthaben von 15 Token ist erforderlich. Der Start ist kostenlos. Bis zu 10 Token werden reserviert, bis die Strafe entfällt oder der Lauf abgerechnet ist.",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "Eine Niederlage in Runde 1–5 kostet 10 Token, in Runde 6–10 kostet sie 5. Spätere Niederlagen sind kostenlos.",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "Erreiche im gleichen Lauf 30, 60, 90 Siege und so weiter. Jede dieser Marken bringt 10 Token.",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "Drei Niederlagen beenden den Lauf. Eine Niederlage in Runde 1–5 kostet 10 Token, in Runde 6–10 5; nach Runde 10 gibt es keine Strafe.",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "Je 30 Siege in einem Lauf bringen 10 Token. Ein Lauf mit 100 Siegen bringt 30 Token.",
   "One delivery is free. An endless run costs 10 tokens.": "Eine Lieferung ist kostenlos. Ein Endloslauf kostet 10 Token.",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "Je 30 Lieferungen im selben Endloslauf bringen 10 Token.",
   "Free practice or 15 tokens for one run per UTC day.": "Kostenlos üben oder einmal je UTC-Tag für 15 Token spielen.",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "Wähle eine Menschen- oder Tierrunde. In Tierrunden weist das System die Art zu; nur Mann-Frau-Paare zählen.",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "Kostenlose Demo · 5 Token pro Livebeitritt · Bis zu 5 Teilnahmen täglich",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "Kostenlose Demo oder 5 Token pro Teilnahme an einer Live-Menschenrunde. Jedes Konto kann höchstens fünf Pair-Us-Runden pro UTC+3-Tag beitreten.",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Wer beim Sieg noch in der Menschenrunde ist, erhält 10 Token. Das letzte Paar erhält je Person 25 Token."
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Wer beim Sieg noch in der Menschenrunde ist, erhält 10 Token. Das letzte Paar erhält je Person 25 Token.",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "Besiege den Dealer in fünf schnellen Tischspielen. Drei Niederlagen beenden den Lauf.",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "Wähle eine Karte. Den versteckten Hofnarren zu finden zählt als Niederlage; drei Niederlagen beenden den Lauf.",
+  "Loss 1 of 3. Your run continues.": "Niederlage 1 von 3. Der Lauf geht weiter.",
+  "Loss 2 of 3. Your run continues.": "Niederlage 2 von 3. Der Lauf geht weiter.",
+  "Three losses. Run over.": "Drei Niederlagen. Lauf beendet.",
+  "Run ended.": "Lauf beendet.",
+  "Losses": "Niederlagen"
 }

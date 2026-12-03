@@ -130,7 +130,7 @@
   "Slips": "Slips",
   "Sign in to ride endless": "Sign in to ride endless",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "Beat the dealer in five fast tabletop games. One loss ends the streak.",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.",
   "Three free tries per dish per day · Earn 5 above 90": "Three free tries per dish per day · Earn 5 above 90",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "Three free attempts per recipe per UTC day.",
   "Score above 90 on an attempt to earn 5 tokens.": "Score above 90 on an attempt to earn 5 tokens.",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.",
   "One delivery is free. An endless run costs 10 tokens.": "One delivery is free. An endless run costs 10 tokens.",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "Every 30 deliveries in the same endless run earns 10 tokens.",
   "Free practice or 15 tokens for one run per UTC day.": "Free practice or 15 tokens for one run per UTC day.",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "Free demo · 5 tokens per live entry · Up to 5 entries a day",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player."
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "Beat the dealer in five fast tabletop games. Three losses end the run.",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "Pick one card. The hidden Jester counts as a loss; three losses end the run.",
+  "Loss 1 of 3. Your run continues.": "Loss 1 of 3. Your run continues.",
+  "Loss 2 of 3. Your run continues.": "Loss 2 of 3. Your run continues.",
+  "Three losses. Run over.": "Three losses. Run over.",
+  "Run ended.": "Run ended.",
+  "Losses": "Losses"
 }

@@ -130,7 +130,7 @@
   "Slips": "Caídas",
   "Sign in to ride endless": "Inicia sesión para el modo infinito",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "Vence al crupier en cinco juegos rápidos. Una derrota termina la racha.",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "Empieza gratis con un saldo de 15 fichas. Pierde 10 fichas si caes entre las rondas 1–5, o 5 entre las rondas 6–10. Cada 30 victorias en una partida suman 10 fichas.",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "Se requieren 15 fichas para empezar; el inicio es gratis. Tres derrotas terminan la partida. Perder en las rondas 1–5 cuesta 10 fichas; en las rondas 6–10, 5; después de la ronda 10, no hay penalización. Cada 30 victorias en una partida otorgan 10 fichas.",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "Entrega el paquete antes de que se acabe el tiempo. Sigue el marcador dorado, vigila los semáforos y salta cuando se acerquen los coches.",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "Una entrega no da fichas. En el modo infinito, cada 30 entregas en una partida dan 10 fichas Balagan.",
   "Three free tries per dish per day · Earn 5 above 90": "Tres intentos gratis por receta al día · Gana 5 al superar 90",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "Tres intentos gratis por receta al día (UTC).",
   "Score above 90 on an attempt to earn 5 tokens.": "Consigue más de 90 puntos en un intento para ganar 5 fichas.",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "Se exige un saldo de 15 fichas. Empezar es gratis. Se reservan hasta 10 fichas hasta que la penalización baja a cero o se liquida la partida.",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "Perder en las rondas 1–5 cuesta 10 fichas. En las rondas 6–10 cuesta 5. Las derrotas posteriores son gratis.",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "Gana 30, 60, 90 partidas y así sucesivamente en la misma racha para recibir 10 fichas cada vez.",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "Tres derrotas terminan la partida. Perder en las rondas 1–5 cuesta 10 fichas; en las rondas 6–10, 5; después de la ronda 10, no hay penalización.",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "Cada 30 victorias en una partida otorgan 10 fichas. Una partida con 100 victorias otorga 30 fichas.",
   "One delivery is free. An endless run costs 10 tokens.": "Una entrega es gratis. La partida sin fin cuesta 10 fichas.",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "Cada 30 entregas en la misma partida sin fin dan 10 fichas.",
   "Free practice or 15 tokens for one run per UTC day.": "Práctica gratis o una partida por día UTC por 15 fichas.",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "Elige una sala humana o animal. En las rondas animales, el sistema asigna tu especie y solo cuentan las parejas de hombre y mujer.",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "Demo gratis · 5 fichas por entrada en vivo · Hasta 5 entradas al día",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "Demo gratis o 5 fichas cada vez que entres en una ronda humana en vivo. Cada cuenta puede unirse a un máximo de cinco rondas de Pair Us por día UTC+3.",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Quienes sigan en la sala humana cuando gane reciben 10 fichas. La última pareja recibe 25 fichas por persona."
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Quienes sigan en la sala humana cuando gane reciben 10 fichas. La última pareja recibe 25 fichas por persona.",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "Vence al crupier en cinco juegos rápidos de mesa. Tres derrotas terminan la partida.",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "Elige una carta. Encontrar al bufón oculto cuenta como derrota; tres derrotas terminan la partida.",
+  "Loss 1 of 3. Your run continues.": "1 de 3 derrotas. La partida continúa.",
+  "Loss 2 of 3. Your run continues.": "2 de 3 derrotas. La partida continúa.",
+  "Three losses. Run over.": "Tres derrotas. Partida terminada.",
+  "Run ended.": "Partida terminada.",
+  "Losses": "Derrotas"
 }

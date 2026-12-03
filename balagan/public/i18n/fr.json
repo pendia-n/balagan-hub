@@ -130,7 +130,7 @@
   "Slips": "Chutes",
   "Sign in to ride endless": "Connectez-vous pour le mode sans fin",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "Battez le croupier dans cinq jeux rapides. Une défaite met fin à la série.",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "Commencez gratuitement avec un solde de 15 jetons. Une défaite coûte 10 jetons aux manches 1 à 5, puis 5 aux manches 6 à 10. Gagnez 10 jetons toutes les 30 victoires dans une même partie.",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "Il faut 15 jetons pour commencer, sans frais de départ. Trois défaites mettent fin à la partie. Une défaite aux manches 1 à 5 coûte 10 jetons ; aux manches 6 à 10, 5 ; après la manche 10, aucune pénalité. Chaque série de 30 victoires rapporte 10 jetons.",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "Livrez le colis avant la fin du temps. Suivez le repère doré, surveillez les feux et sautez si les voitures se rapprochent.",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "Une livraison seule ne rapporte aucun jeton. En mode sans fin, 30 livraisons dans une même partie rapportent 10 jetons Balagan.",
   "Three free tries per dish per day · Earn 5 above 90": "Trois essais gratuits par recette et par jour · Gagnez 5 au-dessus de 90",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "Trois essais gratuits par recette et par jour UTC.",
   "Score above 90 on an attempt to earn 5 tokens.": "Dépassez 90 points en un essai pour gagner 5 jetons.",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "Un solde de 15 jetons est requis. Le départ est gratuit. Jusqu’à 10 jetons restent réservés jusqu’à ce que la pénalité soit nulle ou que la partie soit réglée.",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "Une défaite aux manches 1 à 5 coûte 10 jetons. Aux manches 6 à 10, elle en coûte 5. Les défaites suivantes sont gratuites.",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "Atteignez 30, 60, 90 victoires et ainsi de suite dans la même série pour gagner 10 jetons chaque fois.",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "Trois défaites mettent fin à la partie. Une défaite aux manches 1 à 5 coûte 10 jetons ; aux manches 6 à 10, 5 ; après la manche 10, aucune pénalité.",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "Chaque série de 30 victoires dans une partie rapporte 10 jetons. Une partie de 100 victoires rapporte 30 jetons.",
   "One delivery is free. An endless run costs 10 tokens.": "Une livraison est gratuite. Une partie sans fin coûte 10 jetons.",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "Toutes les 30 livraisons dans la même partie sans fin rapportent 10 jetons.",
   "Free practice or 15 tokens for one run per UTC day.": "Entraînement gratuit ou une partie par jour UTC pour 15 jetons.",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "Choisissez une salle humaine ou animale. Dans les manches animales, le système attribue votre espèce et seuls les duos homme-femme comptent.",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "Démo gratuite · 5 jetons par entrée en direct · 5 entrées par jour maximum",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "Démo gratuite ou 5 jetons à chaque entrée dans une manche humaine en direct. Chaque compte peut rejoindre jusqu’à cinq manches Pair Us par jour UTC+3.",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Les joueurs encore dans la salle humaine lors de la victoire gagnent 10 jetons. Le dernier duo reçoit 25 jetons par personne."
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "Les joueurs encore dans la salle humaine lors de la victoire gagnent 10 jetons. Le dernier duo reçoit 25 jetons par personne.",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "Battez le croupier à cinq jeux de table rapides. Trois défaites mettent fin à la partie.",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "Choisissez une carte. Trouver le bouffon caché compte comme une défaite ; trois défaites mettent fin à la partie.",
+  "Loss 1 of 3. Your run continues.": "Défaite 1 sur 3. La partie continue.",
+  "Loss 2 of 3. Your run continues.": "Défaite 2 sur 3. La partie continue.",
+  "Three losses. Run over.": "Trois défaites. Partie terminée.",
+  "Run ended.": "Partie terminée.",
+  "Losses": "Défaites"
 }

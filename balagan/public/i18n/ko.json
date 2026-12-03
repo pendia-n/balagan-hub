@@ -130,7 +130,7 @@
   "Slips": "미끄러짐",
   "Sign in to ride endless": "로그인 후 무한 배달 시작",
   "Beat the dealer in five fast tabletop games. One loss ends the streak.": "빠른 테이블 게임 다섯 가지에서 딜러를 이기세요. 한 번 지면 연승이 끝납니다.",
-  "Start free with a 15-token balance. Lose 10 tokens in rounds 1–5 or 5 in rounds 6–10. Each 30 wins in one run earns 10 tokens.": "토큰이 15개 이상이면 무료로 시작합니다. 1–5라운드에서 패배하면 10개, 6–10라운드에서 패배하면 5개를 잃습니다. 한 번의 도전에서 30승마다 토큰 10개를 받습니다.",
+  "A 15-token balance is required. Starting is free. Three losses end the run. Losing in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free. Every 30 wins in one run earns 10 tokens.": "시작하려면 토큰 15개가 필요하며 입장료는 없습니다. 세 번 패배하면 게임이 끝납니다. 1~5라운드에서 패배하면 토큰 10개, 6~10라운드에서는 5개를 잃고, 10라운드 이후에는 패널티가 없습니다. 한 게임에서 30승마다 토큰 10개를 받습니다.",
   "Get the package across town before time runs out. Follow the gold marker, watch the lights, and jump when traffic closes in.": "시간 안에 소포를 배달하세요. 금색 표식을 따라가고 신호등을 살피며 차가 다가오면 점프하세요.",
   "One delivery earns no tokens. In endless mode, every 30 deliveries in the same run earns 10 Balagan tokens.": "단건 배달은 토큰 보상이 없습니다. 무한 모드에서는 한 번의 도전에서 30건마다 Balagan 토큰 10개를 받습니다.",
   "Three free tries per dish per day · Earn 5 above 90": "레시피마다 하루 무료 3회 · 90점 초과 시 토큰 5개",
@@ -314,8 +314,8 @@
   "Three free attempts per recipe per UTC day.": "UTC 기준 하루에 레시피마다 세 번 무료 시도.",
   "Score above 90 on an attempt to earn 5 tokens.": "한 번의 시도에서 90점을 넘으면 토큰 5개.",
   "A balance of 15 tokens is required. Starting is free. Up to 10 tokens are held until the penalty drops to zero or the run settles.": "잔액이 토큰 15개 이상이어야 합니다. 시작은 무료입니다. 차감액이 0이 되거나 정산될 때까지 최대 10개가 보류됩니다.",
-  "Rounds 1–5 cost 10 tokens. Rounds 6–10 cost 5. Later losses are free.": "1~5라운드 패배는 토큰 10개, 6~10라운드 패배는 5개입니다. 이후 패배는 무료입니다.",
-  "Win 30, 60, 90 and so on in the same run to earn 10 tokens each time.": "한 번의 도전에서 30승, 60승, 90승을 달성할 때마다 토큰 10개를 받습니다.",
+  "Three losses end the run. A loss in rounds 1–5 costs 10 tokens; rounds 6–10 cost 5; after round 10, losses are free.": "세 번 패배하면 게임이 끝납니다. 1~5라운드 패배는 토큰 10개, 6~10라운드는 5개이며, 10라운드 이후에는 패널티가 없습니다.",
+  "Every 30 wins in one run earns 10 tokens. A 100-win run earns 30 tokens.": "한 게임에서 30승마다 토큰 10개를 받습니다. 한 번에 100승하면 토큰 30개를 받습니다.",
   "One delivery is free. An endless run costs 10 tokens.": "배달 한 번은 무료입니다. 무한 모드는 토큰 10개입니다.",
   "Every 30 deliveries in the same endless run earns 10 tokens.": "같은 무한 모드에서 배달 30번마다 토큰 10개를 받습니다.",
   "Free practice or 15 tokens for one run per UTC day.": "연습은 무료이고, UTC 기준 하루 한 번 토큰 15개로 도전할 수 있습니다.",
@@ -749,5 +749,12 @@
   "Choose a human or animal court. In animal rounds, the system assigns your species and only male-female pairs count.": "사람 또는 동물 코트를 선택하세요. 동물 라운드에서는 시스템이 종을 배정하며 남녀 짝만 인정됩니다.",
   "Free demo · 5 tokens per live entry · Up to 5 entries a day": "무료 데모 · 실시간 참가당 토큰 5개 · 하루 최대 5회",
   "Free demo, or 5 tokens each time you join a live human round. Each account can join up to five live Pair Us rounds per UTC+3 day.": "무료 데모 또는 사람 실시간 라운드 참가당 토큰 5개입니다. 계정당 UTC+3 하루 최대 5회의 Pair Us 라운드에 참가할 수 있습니다.",
-  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "사람 코트가 승리할 때 남아 있는 플레이어는 토큰 10개를 받습니다. 마지막 짝은 1인당 25개를 받습니다."
+  "Players still at a human court win earn 10 tokens. The final pair earns 25 tokens per player.": "사람 코트가 승리할 때 남아 있는 플레이어는 토큰 10개를 받습니다. 마지막 짝은 1인당 25개를 받습니다.",
+  "Beat the dealer in five fast tabletop games. Three losses end the run.": "다섯 가지 빠른 테이블 게임에서 딜러를 이기세요. 세 번 패배하면 게임이 끝납니다.",
+  "Pick one card. The hidden Jester counts as a loss; three losses end the run.": "카드 한 장을 고르세요. 숨은 광대를 찾으면 패배로 계산되며, 세 번 패배하면 게임이 끝납니다.",
+  "Loss 1 of 3. Your run continues.": "3번 중 1번 패배했습니다. 게임은 계속됩니다.",
+  "Loss 2 of 3. Your run continues.": "3번 중 2번 패배했습니다. 게임은 계속됩니다.",
+  "Three losses. Run over.": "세 번 패배했습니다. 게임 종료.",
+  "Run ended.": "게임이 종료되었습니다.",
+  "Losses": "패배"
 }
