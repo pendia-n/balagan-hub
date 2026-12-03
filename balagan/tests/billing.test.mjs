@@ -221,7 +221,33 @@ test('the private arcade wallet charges once and grants only verified, distinct 
  assert.deepEqual(await (await call('/entry')).json(),{balance:5,cost:5});
  assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:10,amount:5});
  assert.deepEqual(await (await call('/reward',{milestone:1})).json(),{balance:10,amount:5});
- assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:15,amount:5});
+ const airAward=await(await call('/reward',{game:'air-death',milestone:1})).json();
+ assert.deepEqual(airAward,{balance:15,amount:5,dailyEarned:5,capped:false,newlyCredited:true});
+ assert.deepEqual(await(await call('/reward',{game:'air-death',milestone:1})).json(),{balance:15,amount:5,dailyEarned:5,capped:false,newlyCredited:false});
+});
+
+test('Air Death caps milestone awards at twenty tokens and resets at 00:05 UTC+3',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t);
+ let clock=Date.parse('2026-12-03T21:04:59Z');
+ t.mock.method(Date,'now',()=>clock);
+ const userId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'air-player','fixture',0);
+ const call=(runId)=>wallet.fetch(new Request('https://wallet.internal/reward',{
+  method:'POST',body:JSON.stringify({game:'air-death',userId,runId,milestone:1})
+ }),{DB:db});
+ const runs=Array.from({length:5},()=>crypto.randomUUID());
+ for(let index=0;index<4;index++){
+  const result=await(await call(runs[index])).json();
+  assert.equal(result.amount,5);assert.equal(result.dailyEarned,(index+1)*5);assert.equal(result.newlyCredited,true);
+ }
+ const capped=await(await call(runs[4])).json();
+ assert.equal(capped.amount,0);assert.equal(capped.dailyEarned,20);assert.equal(capped.capped,true);
+ const retry=await(await call(runs[0])).json();
+ assert.equal(retry.amount,5);assert.equal(retry.newlyCredited,false);
+ clock=Date.parse('2026-12-03T21:05:00Z');
+ const nextDay=await(await call(crypto.randomUUID())).json();
+ assert.equal(nextDay.amount,5);assert.equal(nextDay.dailyEarned,5);assert.equal(nextDay.capped,false);
 });
 
 test('Parcel Float gives one token per delivery milestone and caps rewards at ten per UTC+3 day',async t=>{

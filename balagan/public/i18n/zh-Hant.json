@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "第 81 關起會保留剩餘的 HP 數值。對手的最大生命值每 10 關提高。",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "100 級後，每再通過 20 級可獲得 5 枚代幣。付費挑戰沒有等級上限。",
   "Element strengths": "元素強度",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "每個 UTC 日可進行一次付費挑戰。通過第 20、60、80、100 關，分別可獲得 5、15、30、80 枚代幣。"
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "每個 UTC 日可進行一次付費挑戰。通過第 20、60、80、100 關，分別可獲得 5、15、30、80 枚代幣。",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "每個 UTC+3 日最多獲得 20 枚代幣。獎勵於 UTC+3 00:05 重置。",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "免費遊玩 · 每連續通過 5 關可獲 5 枚代幣 · 每個 UTC+3 日最多 20 枚",
+  "Daily rewards: {earned} / 20 tokens": "每日獎勵：{earned} / 20 枚代幣",
+  "Streak: {streak} / 5 consecutive clears": "連續通關：{streak} / 5",
+  "Timed out · 5 tokens to re-enter": "逾時 · 重新進入需 5 枚代幣",
+  "Re-enter · 5 tokens": "重新進入 · 5 枚代幣",
+  "Practice streak · {streak} / 5 clears": "練習連勝 · {streak} / 5 關",
+  "+5 Balagan tokens · five rounds cleared": "+5 枚 Balagan 代幣 · 連續通過五輪",
+  "Daily limit reached · clears still count": "已達每日上限 · 仍可繼續通關",
+  "Streak reset · 0 / 5 consecutive clears": "連勝重置 · 0 / 5 關"
 }

@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "81레벨부터 남은 HP 수치가 다음 레벨로 이어집니다. 라이벌의 최대 체력은 10레벨마다 증가합니다.",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "100레벨 이후 20레벨을 더 통과할 때마다 토큰 5개를 받습니다. 유료 도전에는 레벨 제한이 없습니다.",
   "Element strengths": "속성 강도",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "UTC 기준 하루 한 번 유료 도전을 할 수 있습니다. 20, 60, 80, 100레벨을 통과하면 각각 토큰 5개, 15개, 30개, 80개를 받습니다."
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "UTC 기준 하루 한 번 유료 도전을 할 수 있습니다. 20, 60, 80, 100레벨을 통과하면 각각 토큰 5개, 15개, 30개, 80개를 받습니다.",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "UTC+3 기준 하루 최대 토큰 20개입니다. 보상은 UTC+3 00:05에 초기화됩니다.",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "무료 플레이 · 5회 연속 클리어마다 토큰 5개 · UTC+3 기준 하루 최대 20개",
+  "Daily rewards: {earned} / 20 tokens": "오늘 보상: 토큰 {earned} / 20개",
+  "Streak: {streak} / 5 consecutive clears": "연속 클리어: {streak} / 5회",
+  "Timed out · 5 tokens to re-enter": "시간 초과 · 재입장에 토큰 5개 필요",
+  "Re-enter · 5 tokens": "재입장 · 토큰 5개",
+  "Practice streak · {streak} / 5 clears": "연습 연속 클리어 · {streak} / 5회",
+  "+5 Balagan tokens · five rounds cleared": "+Balagan 토큰 5개 · 5회 연속 클리어",
+  "Daily limit reached · clears still count": "일일 한도 도달 · 계속 플레이할 수 있습니다",
+  "Streak reset · 0 / 5 consecutive clears": "연속 기록 초기화 · 0 / 5회"
 }

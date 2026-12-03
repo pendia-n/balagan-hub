@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "À partir du niveau 81, vos PV restants sont conservés. Les PV maximums du rival augmentent tous les 10 niveaux.",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "Tous les 20 niveaux après le niveau 100 rapportent 5 jetons. Les parties payantes n’ont pas de limite de niveau.",
   "Element strengths": "Force des éléments",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Une partie payante par jour UTC. Terminer les niveaux 20, 60, 80 et 100 rapporte respectivement 5, 15, 30 et 80 jetons."
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Une partie payante par jour UTC. Terminer les niveaux 20, 60, 80 et 100 rapporte respectivement 5, 15, 30 et 80 jetons.",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "Jusqu’à 20 jetons par jour UTC+3. Les récompenses sont réinitialisées à 00 h 05 UTC+3.",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "Gratuit · 5 jetons toutes les 5 manches consécutives · maximum 20 par jour UTC+3",
+  "Daily rewards: {earned} / 20 tokens": "Récompenses du jour : {earned} / 20 jetons",
+  "Streak: {streak} / 5 consecutive clears": "Série : {streak} / 5 manches consécutives",
+  "Timed out · 5 tokens to re-enter": "Temps écoulé · reprendre coûte 5 jetons",
+  "Re-enter · 5 tokens": "Reprendre · 5 jetons",
+  "Practice streak · {streak} / 5 clears": "Série d’entraînement · {streak} / 5 manches",
+  "+5 Balagan tokens · five rounds cleared": "+5 jetons Balagan · cinq manches réussies",
+  "Daily limit reached · clears still count": "Limite quotidienne atteinte · vous pouvez continuer",
+  "Streak reset · 0 / 5 consecutive clears": "Série réinitialisée · 0 / 5 manches"
 }

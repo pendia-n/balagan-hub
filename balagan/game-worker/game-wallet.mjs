@@ -186,6 +186,22 @@ export default {
       if (!paid) return response({error:'entry'}, 409);
     }
     const key = 'solo-reward:' + game + ':' + runId + ':' + milestone + ':' + userId;
+    if (game === 'air-death') {
+      const dayStart = Math.floor((now + 175 * 60) / 86400) * 86400 - 175 * 60;
+      const inserted = await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,5,NULL,? FROM users WHERE id=? AND
+        (SELECT COALESCE(sum(amount),0) FROM token_grants
+          WHERE user_id=? AND id LIKE 'solo-reward:air-death:%' AND created_at>=?) < 20`)
+        .bind(key,now,userId,userId,dayStart).run();
+      const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+      const daily = await DB.prepare(`SELECT COALESCE(sum(amount),0) AS total FROM token_grants
+        WHERE user_id=? AND id LIKE 'solo-reward:air-death:%' AND created_at>=?`).bind(userId,dayStart).first();
+      const dailyEarned = daily?.total ?? 0;
+      if (!grant && dailyEarned < 20) return response({error:'grant'},409);
+      if (!grant) return response({balance:await balance(DB,userId,now),amount:0,dailyEarned,capped:true,newlyCredited:false});
+      const newlyCredited = (inserted.meta?.changes ?? inserted.changes ?? 0) > 0;
+      return response({balance:await balance(DB,userId,now),amount:grant.amount,dailyEarned,capped:false,newlyCredited});
+    }
     if (game === 'parcel-float') {
       const dayStart = Math.floor((now + 175 * 60) / 86400) * 86400 - 175 * 60;
       const inserted = await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)

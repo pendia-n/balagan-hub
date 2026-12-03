@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "A partir do nível 81, o valor de HP restante é mantido. A vida máxima do rival aumenta a cada 10 níveis.",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "A cada 20 níveis após o nível 100, ganhas 5 fichas. As partidas pagas não têm limite de nível.",
   "Element strengths": "Força dos elementos",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Uma partida paga por dia UTC. Concluir os níveis 20, 60, 80 e 100 rende 5, 15, 30 e 80 fichas, respetivamente."
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Uma partida paga por dia UTC. Concluir os níveis 20, 60, 80 e 100 rende 5, 15, 30 e 80 fichas, respetivamente.",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "Até 20 fichas por dia UTC+3. As recompensas reiniciam às 00:05 UTC+3.",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "Grátis · 5 fichas por cada 5 níveis consecutivos · máximo de 20 por dia UTC+3",
+  "Daily rewards: {earned} / 20 tokens": "Recompensas diárias: {earned} / 20 fichas",
+  "Streak: {streak} / 5 consecutive clears": "Sequência: {streak} / 5 níveis consecutivos",
+  "Timed out · 5 tokens to re-enter": "Tempo esgotado · voltar custa 5 fichas",
+  "Re-enter · 5 tokens": "Voltar a entrar · 5 fichas",
+  "Practice streak · {streak} / 5 clears": "Sequência de prática · {streak} / 5 níveis",
+  "+5 Balagan tokens · five rounds cleared": "+5 fichas Balagan · cinco rondas seguidas",
+  "Daily limit reached · clears still count": "Limite diário atingido · podes continuar a jogar",
+  "Streak reset · 0 / 5 consecutive clears": "Sequência reiniciada · 0 / 5 níveis"
 }

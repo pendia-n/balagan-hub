@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "レベル81以降、残りHPの数値を次のレベルに引き継ぎます。ライバルの最大HPは10レベルごとに増加します。",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "レベル100以降、20レベルクリアするごとに5トークンを獲得します。有料ランにレベル上限はありません。",
   "Element strengths": "属性の強さ",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "UTC日ごとに有料ランは1回までです。レベル20、60、80、100のクリアでそれぞれ5、15、30、80トークンを獲得します。"
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "UTC日ごとに有料ランは1回までです。レベル20、60、80、100のクリアでそれぞれ5、15、30、80トークンを獲得します。",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "UTC+3日あたり最大20トークンです。報酬はUTC+3の00:05にリセットされます。",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "無料プレイ · 5回連続クリアごとに5トークン · UTC+3日あたり最大20トークン",
+  "Daily rewards: {earned} / 20 tokens": "本日の報酬: {earned} / 20トークン",
+  "Streak: {streak} / 5 consecutive clears": "連続クリア: {streak} / 5回",
+  "Timed out · 5 tokens to re-enter": "時間切れ · 再入場には5トークン",
+  "Re-enter · 5 tokens": "再入場 · 5トークン",
+  "Practice streak · {streak} / 5 clears": "練習の連続記録 · {streak} / 5回",
+  "+5 Balagan tokens · five rounds cleared": "+Balaganトークン5個 · 5ラウンド連続クリア",
+  "Daily limit reached · clears still count": "本日の上限に到達 · 続けてプレイできます",
+  "Streak reset · 0 / 5 consecutive clears": "連続記録リセット · 0 / 5回"
 }

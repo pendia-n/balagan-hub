@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "Ab Level 81 wird dein verbleibender HP-Wert übernommen. Die maximalen Lebenspunkte des Rivalen steigen alle 10 Level.",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "Nach Level 100 bringen jeweils 20 weitere Level 5 Token. Bezahlte Durchläufe haben kein Level-Limit.",
   "Element strengths": "Elementstärken",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Ein bezahlter Durchlauf pro UTC-Tag. Für Level 20, 60, 80 und 100 erhältst du jeweils 5, 15, 30 und 80 Token."
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "Ein bezahlter Durchlauf pro UTC-Tag. Für Level 20, 60, 80 und 100 erhältst du jeweils 5, 15, 30 und 80 Token.",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "Bis zu 20 Token pro UTC+3-Tag. Die Belohnungen werden um 00:05 UTC+3 zurückgesetzt.",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "Kostenlos · 5 Token je 5 aufeinanderfolgende Siege · höchstens 20 pro UTC+3-Tag",
+  "Daily rewards: {earned} / 20 tokens": "Tagesbelohnungen: {earned} / 20 Token",
+  "Streak: {streak} / 5 consecutive clears": "Serie: {streak} / 5 aufeinanderfolgende Siege",
+  "Timed out · 5 tokens to re-enter": "Zeit abgelaufen · Wiedereinstieg kostet 5 Token",
+  "Re-enter · 5 tokens": "Wiedereinstieg · 5 Token",
+  "Practice streak · {streak} / 5 clears": "Übungsserie · {streak} / 5 Siege",
+  "+5 Balagan tokens · five rounds cleared": "+5 Balagan-Token · fünf Runden in Folge",
+  "Daily limit reached · clears still count": "Tageslimit erreicht · du kannst weiterspielen",
+  "Streak reset · 0 / 5 consecutive clears": "Serie zurückgesetzt · 0 / 5 Siege"
 }

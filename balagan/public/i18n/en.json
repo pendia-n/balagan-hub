@@ -707,5 +707,15 @@
   "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.": "From level 81 onward, your remaining HP value carries forward. Rival maximum health increases every 10 levels.",
   "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.": "After level 100, every 20 more levels earns 5 tokens. Paid runs have no level cap.",
   "Element strengths": "Element strengths",
-  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively."
+  "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.": "One paid run per UTC day. Clear levels 20, 60, 80, and 100 to earn 5, 15, 30, and 80 tokens respectively.",
+  "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.": "Up to 20 tokens per UTC+3 day. Rewards reset at 00:05 UTC+3.",
+  "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day": "Free to play · 5 tokens per 5 consecutive clears · max 20 tokens per UTC+3 day",
+  "Daily rewards: {earned} / 20 tokens": "Daily rewards: {earned} / 20 tokens",
+  "Streak: {streak} / 5 consecutive clears": "Streak: {streak} / 5 consecutive clears",
+  "Timed out · 5 tokens to re-enter": "Timed out · 5 tokens to re-enter",
+  "Re-enter · 5 tokens": "Re-enter · 5 tokens",
+  "Practice streak · {streak} / 5 clears": "Practice streak · {streak} / 5 clears",
+  "+5 Balagan tokens · five rounds cleared": "+5 Balagan tokens · five rounds cleared",
+  "Daily limit reached · clears still count": "Daily limit reached · clears still count",
+  "Streak reset · 0 / 5 consecutive clears": "Streak reset · 0 / 5 consecutive clears"
 }
