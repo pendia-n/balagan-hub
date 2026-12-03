@@ -111,7 +111,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
     const lastResults = last ? '<h2>Last period closed · '+esc(last.month)+'</h2>'+
       (leaders.length ? leaders.map(row=>'<article class="panel">'+badge(row.category)+'<h3><a href="'+route(row.id)+'">'+esc(row.title)+'</a></h3><p>First place · '+row.votes+' eligible votes</p>'+(row.category==='balagan'?'<p>Eligible for manual review as a Balagan game idea.</p>':'')+'</article>').join('')
       : '<p>No pitches qualified.</p>') : '';
-    return page('Monthly pitch rewards','<h1>Pitch. Share. Earn.</h1><p>First pitch free, then 30 tokens to publish. Comments and voting are free.</p><p>Every month closes on the 1st at 02:00 UTC+3. Only pitches published and signed-in votes cast during that monthly period qualify. Self-votes and anonymous votes do not count toward rewards.</p><h2>Monthly token prizes</h2><p>1st: 350 · 2nd–3rd: 280 each · 4th–10th: 230 each · 11th–25th: 100 each · 26th–50th: 30 each.</p><p>One winning pitch per creator. Exact ties share the combined prizes of the tied positions, rounded down. Ties across 50th can produce more than 50 winners. Pitches need at least one eligible vote.</p><h2>Current standings</h2>'+
+    return page('Monthly pitch rewards','<h1>Pitch. Share. Earn.</h1><p>First pitch free, then 30 tokens to publish. Comments and voting are free.</p><p>Every month closes on the 1st at 02:00 UTC+3. Only pitches published and signed-in votes cast during that monthly period qualify. Self-votes and anonymous votes do not count toward rewards.</p><h2>Monthly token prizes</h2><p>1st: 150 · 2nd–3rd: 80 each · 4th–10th: 30 each · 11th–25th: 10 each · 26th–50th: 5 each.</p><p>One winning pitch per creator. Exact ties share the combined prizes of the tied positions, rounded down. Ties across 50th can produce more than 50 winners. Pitches need at least one eligible vote.</p><h2>Current standings</h2>'+
       (rows.length?rows.map(row=>'<article class="panel"><strong>'+row.rank+' · '+row.votes+' votes · '+row.amount+' tokens if standings hold</strong>'+badge(row.category)+'<h3><a href="'+route(row.id)+'">'+esc(row.title)+'</a></h3></article>').join(''):'<p>No qualifying votes yet. Publish and share your pitch.</p>')+
       '<p>Rewards are credited to your Balagan wallet after the deadline. First-place pitches in For Balagan are reviewed manually as possible games.</p>'+lastResults+link('Browse pitches','/board'));
   }
@@ -218,7 +218,7 @@ export default {async scheduled(_event,env,ctx){ctx.waitUntil(settlePitchMonth(e
         <section class="panel" id="publishing">
           <h2>Publishing cost</h2>
           <p><strong>First pitch free.</strong> Every later pitch costs <strong>${pitchPrice} Balagan tokens</strong> when you publish.</p>
-          <p>Use the tokens you buy in Balagan or earn in Wemember, Sorriest and Barara. Monthly top pitches earn 30–350 tokens. <a href="/leaderboard">See rewards and standings</a>.</p>
+          <p>Use the tokens you buy in Balagan or earn in Wemember, Sorriest and Barara. Monthly top pitches earn 5–150 tokens. <a href="/leaderboard">See rewards and standings</a>.</p>
           <a href="https://balagan.live/wallet">Open Balagan wallet</a>
         </section>
       </div>`);

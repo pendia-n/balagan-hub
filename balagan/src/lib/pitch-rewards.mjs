@@ -10,7 +10,7 @@ export function activeMonth(now=Date.now()){
  const previous=monthWindow(now), date=new Date(previous.end*1000+3*3600000);
  return {start:previous.end,end:Math.floor((Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1,2)-3*3600000)/1000)};
 }
-export const prize=rank=>rank===1?350:rank<=3?280:rank<=10?230:rank<=25?100:rank<=50?30:0;
+export const prize=rank=>rank===1?150:rank<=3?80:rank<=10?30:rank<=25?10:rank<=50?5:0;
 export function rankPitches(rows){
  const seen=new Set();
  const eligible=rows.filter(row=>row.votes>0&&!seen.has(row.owner_id)&&seen.add(row.owner_id));
