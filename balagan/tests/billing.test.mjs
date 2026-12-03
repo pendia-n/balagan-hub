@@ -224,6 +224,30 @@ test('the private arcade wallet charges once and grants only verified, distinct 
  assert.deepEqual(await (await call('/reward',{game:'air-death',milestone:1})).json(),{balance:15,amount:5});
 });
 
+test('Parcel Float gives one token per delivery milestone and caps rewards at ten per UTC+3 day',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t);
+ const userId=crypto.randomUUID(),runId=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'parcel-player','fixture',0);
+ sql.prepare('INSERT INTO token_grants VALUES(?,?,?,?,?)').run('parcel-test-pack',userId,50,null,now);
+ const call=(path,body={})=>wallet.fetch(new Request('https://wallet.internal'+path,{
+  method:'POST',body:JSON.stringify({game:'parcel-float',userId,runId,...body})
+ }),{DB:db});
+ assert.equal((await call('/entry')).status,200);
+ for(let milestone=1;milestone<=10;milestone++){
+  const result=await (await call('/reward',{milestone})).json();
+  assert.equal(result.amount,1);
+  assert.equal(result.newlyCredited,true);
+ }
+ const retry=await (await call('/reward',{milestone:1})).json();
+ assert.equal(retry.amount,1);
+ assert.equal(retry.newlyCredited,false);
+ const capped=await (await call('/reward',{milestone:11})).json();
+ assert.equal(capped.amount,0);
+ assert.equal(capped.capped,true);
+ assert.equal(sql.prepare("SELECT sum(amount) AS n FROM token_grants WHERE user_id=? AND id LIKE 'solo-reward:parcel-float:%'").get(userId).n,10);
+});
+
 test('Mosslight charges one pass and credits each eligible find once',async t=>{
  const {default:wallet}=await import('../game-worker/game-wallet.mjs');
  const {db,sql}=fixture(t);
