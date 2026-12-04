@@ -33,12 +33,11 @@
   v.onended=()=>{log(r,'complete');message('close')};v.onerror=()=>message('close');v.onwaiting=watchdog;message('video');watchdog();await v.play().catch(()=>message('close'));return;
  }
  const rail=el('div');rail.id='rail';const track=el('div');track.className='track';
- let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,offset=0,hover=false;
- const pause=button(paused?'Play':'Pause',()=>{paused=!paused;if(!paused)windowEl.scrollLeft=0;pause.textContent=paused?'Play':'Pause'});
+ let offset=0,hover=false;
  const windowEl=el('div');windowEl.className='rail-viewport';windowEl.append(track);
  windowEl.addEventListener('pointerdown',()=>{hover=true;});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])windowEl.addEventListener(type,()=>{hover=false;});
- const engine=el('span','Sponsored');engine.className='engine';rail.append(pause,engine,windowEl);mount.append(rail);
+ const engine=el('span','Sponsored');engine.className='engine';rail.append(engine,windowEl);mount.append(rail);
  let first=0,open=false,previewTimer;
  const display=r=>{
   if(open)return;open=true;log(r,'open');message('gallery');
@@ -56,6 +55,5 @@
  new ResizeObserver(fill).observe(windowEl);
  fill();
  rail.onmouseenter=()=>hover=true;rail.onmouseleave=()=>hover=false;
- windowEl.addEventListener('scroll',()=>{if(windowEl.scrollLeft>0){paused=true;pause.textContent='Play'}});
- let last=0;function frame(t){if(!paused&&!hover&&!open&&!document.hidden&&!rail.contains(document.activeElement)&&rows.length>0){offset+=Math.min(.05,(t-last)/1000)*30;const w=track.firstChild.getBoundingClientRect().width+8;if(offset>=w){observer.unobserve(track.firstChild);track.firstChild.remove();append();offset-=w;fill()}track.style.transform='translateX(-'+offset+'px)'}last=t;requestAnimationFrame(frame)}message('rail',60);requestAnimationFrame(frame);
+ let last=0;function frame(t){if(!hover&&!open&&!document.hidden&&!rail.contains(document.activeElement)&&rows.length>0){offset+=Math.min(.05,(t-last)/1000)*30;const w=track.firstChild.getBoundingClientRect().width+8;if(offset>=w){observer.unobserve(track.firstChild);track.firstChild.remove();append();offset-=w;fill()}track.style.transform='translateX(-'+offset+'px)'}last=t;requestAnimationFrame(frame)}message('rail',60);requestAnimationFrame(frame);
 })().catch(()=>parent.postMessage({sponsor:'close'},'*'));
