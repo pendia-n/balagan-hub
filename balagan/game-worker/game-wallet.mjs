@@ -56,7 +56,7 @@ export default {
       return response({balance:await balance(DB,userId,now),cost:entry.cost});
     }
     if (path === '/entry') {
-      if (!['echo-deep','air-death','parcel-float','drift-liner','mosslight-cove','pair-us','word-magic','organic-telegram'].includes(game)) return response({error:'game'}, 400);
+      if (!['echo-deep','air-death','parcel-float','drift-liner','mosslight-cove','pair-us','word-magic','organic-telegram','snow-rescue-continue'].includes(game)) return response({error:'game'}, 400);
       await refill(DB,userId,now);
       const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
       if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)}, 402);
