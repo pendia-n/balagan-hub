@@ -1,5 +1,6 @@
 import { bindings, handoff, handoffPath, hub, signedIn } from '../../lib/hub.mjs';
 import { digest, hashPassword, matchesPassword, newSession, validUsername, validPassword } from '../../lib/accounts.mjs';
+import { hashRecoveryCode, strongPassword, validRecoveryCode } from '../../lib/password-recovery.mjs';
 import { signupCredit } from '../../lib/free-credits.mjs';
 import { signSession, sessionCookie } from '../../lib/session.mjs';
 export const prerender = false;
@@ -47,10 +48,14 @@ export async function POST({ request, cookies, url }) {
   if (limit.attempts > 18) return error('rate');
   let user;
   if (mode === 'register') {
+    const code = form.get('recoveryCode');
+    if (!strongPassword(password)) return error('strong-password');
+    if (!validRecoveryCode(code) || code === username.toLowerCase()) return error('recovery-code');
     user = { id: crypto.randomUUID() };
-    const createUser = db.prepare('INSERT INTO users VALUES (?,?,?,?) ON CONFLICT(username) DO NOTHING')
+    const createUser = db.prepare('INSERT INTO users(id,username,password_hash,created_at) VALUES (?,?,?,?) ON CONFLICT(username) DO NOTHING')
       .bind(user.id, username, await hashPassword(password, bindings.BALAGAN_PASSWORD_PEPPER), now);
-    const [result] = await db.batch([createUser, signupCredit(db, user.id, now)]);
+    const security = db.prepare('INSERT INTO account_security(user_id,recovery_hash) SELECT id,? FROM users WHERE id=?').bind(await hashRecoveryCode(code, bindings.BALAGAN_PASSWORD_PEPPER), user.id);
+    const [result] = await db.batch([createUser, security, signupCredit(db, user.id, now)]);
     if (result.meta.changes !== 1) return error('username');
   } else {
     user = await db.prepare('SELECT id,password_hash FROM users WHERE username=?').bind(username).first();

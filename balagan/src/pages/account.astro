@@ -1,6 +1,7 @@
 ---
 import Balagan from '../layouts/Balagan.astro';
 import { offerFor, money } from '../lib/offers.mjs';
+import { securityFor, PASSWORD_COOLDOWN } from '../lib/password-recovery.mjs';
 import { bindings, signedIn } from '../lib/hub.mjs';
 export const prerender = false;
 const current = await signedIn(Astro.cookies);
@@ -10,6 +11,11 @@ const { results: memberships } = await bindings.DB.prepare("SELECT * FROM billin
   .bind(current.user.id).all();
 const { results: orders } = await bindings.DB.prepare("SELECT offer_id,amount_cents,state,created_at FROM checkout_orders WHERE user_id=? AND state IN ('paid','refunded') ORDER BY created_at DESC LIMIT 30")
   .bind(current.user.id).all();
+const security = await securityFor(bindings.DB,current.user.id);
+const nextChange = security.password_changed_at + PASSWORD_COOLDOWN;
+const canChange = nextChange <= Math.floor(Date.now()/1000);
+const securityMessages={changed:'Password changed. Your other sessions have been signed out.',cooldown:'You can change your password once every 24 hours.',password:'Use 12–128 characters with letters and numbers. Avoid common or repetitive passwords.',rate:'Too many attempts. Try again later.','code-format':'Choose exactly 8 lowercase letters and digits, different from your username.','code-saved':'Secret recovery code saved. Keep it somewhere private.','code-exists':'A recovery code is already configured.'};
+const securityMessage=securityMessages[Astro.url.searchParams.get('security')||''];
 const date = seconds => new Date(seconds*1000).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
 ---
 <Balagan title="Your Balagan account">
@@ -19,6 +25,28 @@ const date = seconds => new Date(seconds*1000).toLocaleDateString('en-US',{year:
     <p>Your account works in Thiskicks, Wemember, Sorriest and Barara.</p>
     <form data-astro-reload method="post" action="/api/account"><input type="hidden" name="mode" value="logout"><button>Sign out of all games</button></form>
   </div>
+  <section class="panel" style="margin:24px 0">
+    <h2>Password and recovery</h2>
+    {securityMessage&&<p class="notice" role="status">{securityMessage}</p>}
+    <p>Change your password once every 24 hours. This limit also applies to recovery with your secret code.</p>
+    {!canChange&&<p>Next change available {new Date(nextChange*1000).toISOString().replace('T',' ').slice(0,16)} UTC.</p>}
+    <form method="post" action="/api/security" data-astro-reload>
+      <input type="hidden" name="mode" value="change"/>
+      <label for="new-password">New strong password</label>
+      <input id="new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required disabled={!canChange} aria-describedby="account-password-strength"/>
+      <p id="account-password-strength" role="status">Use 12–128 characters with letters and numbers.</p>
+      <button disabled={!canChange}>Change password</button>
+    </form>
+    {!security.recovery_hash&&<form method="post" action="/api/security" data-astro-reload>
+      <h3>Set your secret recovery code</h3>
+      <p>Your account does not have a recovery code yet. Save it privately for use if you forget your password.</p>
+      <input type="hidden" name="mode" value="set-code"/>
+      <label for="code">Secret recovery code</label>
+      <input id="code" name="code" type="password" minlength="8" maxlength="8" pattern="[a-z0-9]{8}" autocomplete="off" autocapitalize="none" spellcheck="false" required/>
+      <p>Exactly 8 lowercase letters and digits.</p><button>Save recovery code</button>
+    </form>}
+    {security.recovery_hash&&<p>Your secret recovery code is configured.</p>}
+  </section>
   <h2>Purchases and memberships</h2>
   {!memberships.length && <p>No active publishing plans or token memberships.</p>}
   {memberships.map(item => <section class="panel">
@@ -33,3 +61,8 @@ const date = seconds => new Date(seconds*1000).toLocaleDateString('en-US',{year:
     {offerFor(order.offer_id)?.name || order.offer_id} · {money(order.amount_cents)} · {date(order.created_at)} · {order.state === 'paid' ? 'Paid' : 'Refunded'}
   </li>)}</ul>}
 </Balagan>
+
+<script>
+import {strongPassword} from '../lib/password-recovery.mjs';
+document.addEventListener('astro:page-load',()=>{const field=document.querySelector<HTMLInputElement>('#new-password'),hint=document.querySelector('#account-password-strength');field?.addEventListener('input',()=>{if(hint)hint.textContent=strongPassword(field.value)?'Password requirements met.':'Use 12–128 characters with letters and numbers; avoid common or repetitive passwords.';field.setCustomValidity(strongPassword(field.value)?'':'Choose a stronger password.');});});
+</script>

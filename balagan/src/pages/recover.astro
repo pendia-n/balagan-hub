@@ -1,0 +1,33 @@
+---
+import Balagan from '../layouts/Balagan.astro';
+import {bindings,signedIn} from '../lib/hub.mjs';
+import {RECOVERY_COOKIE,resetProof} from '../lib/password-recovery.mjs';
+export const prerender=false;
+if(await signedIn(Astro.cookies))return Astro.redirect('/account',303);
+Astro.response.headers.set('Cache-Control','no-store');
+Astro.response.headers.set('Referrer-Policy','same-origin');
+let step=Astro.url.searchParams.get('step')||'username';
+const username=Astro.url.searchParams.get('username')||'';
+if(step==='password'&&!await resetProof(bindings.DB,Astro.cookies.get(RECOVERY_COOKIE)?.value))step='username';
+if(step!=='code'&&step!=='password')step='username';
+const errors={unavailable:'No recovery code is configured for that username. If you can sign in, set one on your Account page.',credentials:'The username and secret code did not match.',cooldown:'You can change your password once every 24 hours. Please wait until 24 hours after your last change.',rate:'Too many attempts. Try again later.',expired:'That recovery verification expired. Start again.',password:'Use 12–128 characters with letters and numbers. Avoid common or repetitive passwords.'};
+const error=errors[Astro.url.searchParams.get('error')||''];
+---
+<Balagan title="Reset your Balagan password">
+ <h1>Reset your password</h1>
+ <div class="panel">
+  <p>Use your username and the secret code you saved. Password changes are limited to once every 24 hours.</p>
+  {error&&<p class="notice" role="alert">{error}</p>}
+  <form method="post" action="/api/security" data-astro-reload>
+   <input type="hidden" name="mode" value={step==='username'?'identify':step==='code'?'verify':'reset'}/>
+   {step==='username'&&<><label for="username">Username</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" required/><button>Continue</button></>}
+   {step==='code'&&<><p data-no-l10n>{username}</p><input type="hidden" name="username" value={username}/><label for="code">Secret recovery code</label><input id="code" name="code" type="password" minlength="8" maxlength="8" pattern="[a-z0-9]{8}" autocomplete="off" autocapitalize="none" spellcheck="false" required/><button>Verify secret code</button></>}
+   {step==='password'&&<><p>Your secret code was verified. Choose your new password.</p><label for="password">New password</label><input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required aria-describedby="password-strength"/><p id="password-strength" role="status">Use 12–128 characters with letters and numbers.</p><button>Reset password</button></>}
+  </form>
+  <p><a href="/signin">Back to sign in</a>{step!=='username'&&<> · <a href="/recover">Start again</a></>}</p>
+ </div>
+</Balagan>
+<script>
+import {strongPassword} from '../lib/password-recovery.mjs';
+document.addEventListener('astro:page-load',()=>{const field=document.querySelector<HTMLInputElement>('#password'),hint=document.querySelector('#password-strength');field?.addEventListener('input',()=>{if(hint)hint.textContent=strongPassword(field.value)?'Password requirements met. Use a unique password.':'Use 12–128 characters with letters and numbers; avoid common or repetitive passwords.';field.setCustomValidity(strongPassword(field.value)?'':'Choose a stronger password.');});});
+</script>

@@ -14,6 +14,8 @@ const other = mode === 'register' ? 'signin' : 'register';
 const code = Astro.url.searchParams.get('error');
 const errors = new Map([
  ['format','Use a username of 3–24 letters, numbers, underscores or hyphens, and a password of 12–128 characters.'],
+ ['strong-password','Use 12–128 characters, including letters and numbers. Avoid common or repetitive passwords.'],
+ ['recovery-code','Choose an 8-character secret code using lowercase letters and digits, different from your username.'],
  ['rate','Too many attempts. Try again in a few minutes.'],
  ['username','That username is taken. Choose another.'],
  ['credentials','The username or password didn’t match.']
@@ -25,6 +27,7 @@ const errors = new Map([
   {mode === 'register' && <p class="notice">Start with 25 free tokens. From the next refill, get 10 free tokens each day at 00:05 UTC+3.</p>}
   <div class="panel auth-panel">
     {code && errors.has(code) && <p class="notice" role="alert">{errors.get(code)}</p>}
+    {Astro.url.searchParams.get("reset") === "success" && <p class="notice" role="status">Password changed. Sign in with your new password.</p>}
     <form data-astro-reload method="post" action="/api/account">
       <input type="hidden" name="mode" value={mode}>
       {info && Object.entries(info).map(([name,value]) => <input type="hidden" name={name} value={value}>)}
@@ -33,15 +36,22 @@ const errors = new Map([
       {mode === 'register' && <p class="field-hint" id="username-status" role="status">Use 3–24 letters, numbers, underscores or hyphens.</p>}
       <label for="password">Password</label>
       <input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete={mode === 'register' ? 'new-password' : 'current-password'} aria-describedby={mode === 'register' ? 'password-status' : undefined}>
-      {mode === 'register' && <p class="field-hint" id="password-status" role="status">Use at least 12 characters. A long, unique passphrase works well.</p>}
+      {mode === 'register' && <p class="field-hint" id="password-status" role="status">Use 12–128 characters, including letters and numbers. A long, unique passphrase works well.</p>}
+      {mode === 'register' && <>
+        <label for="recoveryCode">Secret recovery code</label>
+        <input id="recoveryCode" name="recoveryCode" type="password" required minlength="8" maxlength="8" pattern="[a-z0-9]{8}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="recovery-hint" />
+        <p id="recovery-hint" class="field-hint">Choose exactly 8 lowercase letters and digits. Save this privately: you need it to reset a forgotten password. We cannot show it again.</p>
+      </>}
       <button>{mode === 'register' ? 'Create account' : 'Sign in'}</button>
     </form>
+    {mode === 'signin' && <p><a href="/recover">Forgot your password?</a></p>}
     <p><a href={'/'+other+(info ? '?' + new URLSearchParams(info) : '')}>{other === 'signin' ? 'Already have an account? Sign in' : 'Create an account'}</a></p>
   </div>
 </Balagan>
 
 <script>
 import { validUsername } from '../lib/accounts.mjs';
+import { strongPassword } from '../lib/password-recovery.mjs';
 
 document.addEventListener('astro:page-load', () => {
 const username = document.querySelector<HTMLInputElement>('#username');
@@ -80,7 +90,7 @@ if (password && passwordStatus) {
     const value = password.value;
     if (value.length < 12) {
       passwordStatus.textContent = `Use at least 12 characters (${value.length} so far).`;
-    } else if (value.length < 16 || new Set(value.toLowerCase()).size < 6 || /^(password|qwerty|123456)/i.test(value)) {
+    } else if (!strongPassword(value) || value.length < 16 || new Set(value.toLowerCase()).size < 6 || /^(password|qwerty|123456)/i.test(value)) {
       passwordStatus.textContent = 'Length requirement met. Try a longer, less predictable passphrase.';
     } else {
       passwordStatus.textContent = 'Length requirement met. Use a unique passphrase you haven’t used elsewhere.';
