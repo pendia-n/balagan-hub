@@ -103,13 +103,14 @@ export default {
         return response({error:'milestone'},400);
       }
       const raceDay = new Date(Date.now() + 2 * 3600000 + 55 * 60000).toISOString().slice(0,10);
-      const key = 'drift-reward:' + raceDay + ':' + runId + ':' + milestone + ':' + userId;
+      const amount = info.cadence === 'half-hour' ? 3 : 1;
+      const key = 'drift-reward:' + raceDay + ':' + (amount === 3 ? 'half-hour:' : '') + runId + ':' + milestone + ':' + userId;
       const prefix = 'drift-reward:' + raceDay + ':%:' + userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
-        SELECT ?,id,1,NULL,? FROM users WHERE id=? AND EXISTS (
+        SELECT ?,id,?,NULL,? FROM users WHERE id=? AND EXISTS (
           SELECT 1 FROM game_entries WHERE game='drift-liner' AND user_id=? AND round_id=? AND state='spent' AND cost=10
-        ) AND (SELECT COALESCE(sum(amount),0) FROM token_grants WHERE id LIKE ?) < 230`)
-        .bind(key,now,userId,userId,runId,prefix).run();
+        ) AND (SELECT COALESCE(sum(amount),0) FROM token_grants WHERE id LIKE ?) <= ?`)
+        .bind(key,amount,now,userId,userId,runId,prefix,230-amount).run();
       const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry-or-daily-cap'},409);
     }
