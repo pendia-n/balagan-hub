@@ -31,7 +31,7 @@ const {results:history}=await bindings.DB.prepare(`
   WHERE g.user_id=? AND g.created_at<=unixepoch()
   ORDER BY created_at DESC,id DESC,direction LIMIT 100
 `).bind(current.user.id,current.user.id).all();
-const games={'all-ways-luck':'All Ways Luck','organic-telegram':'No Telegram City','parcel-float':'Parcel Fly','roamy-reward':'Tiny Roamy','word-magic':'Word Magic'};
+const games={'word-magic-refresh':'Word Magic · deck refresh','all-ways-luck':'All Ways Luck','organic-telegram':'No Telegram City','parcel-float':'Parcel Fly','roamy-reward':'Tiny Roamy','word-magic':'Word Magic'};
 const displayGame=key=>games[key]??key?.replace(/[-_]/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase());
 const entryLabel=row=>{
   if(row.direction==='debit')return row.game==='all-ways-luck'?'All Ways Luck · loss':displayGame(row.game)+' · fee';

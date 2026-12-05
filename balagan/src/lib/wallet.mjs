@@ -1,6 +1,6 @@
 import { dailyCredit } from './free-credits.mjs';
 
-const prices = Object.freeze({ 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
+const prices = Object.freeze({ 'word-magic-refresh':3, 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
 export const pitchPrice = 30;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
