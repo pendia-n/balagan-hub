@@ -362,3 +362,16 @@ test('Comfort Foods credits a qualifying receipt only once',async t=>{
  assert.deepEqual(await(await call('comfort-foods','cooking-reward')).json(),{amount:5});
  assert.equal(sql.prepare('SELECT sum(amount) total FROM token_grants').get().total,5);
 });
+
+test('Word Magic deck refresh charges three tokens once for a retried receipt',async t=>{
+ const {default:wallet}=await import('../game-worker/game-wallet.mjs');
+ const {db,sql}=fixture(t),userId=crypto.randomUUID(),runId=crypto.randomUUID();
+ sql.prepare('INSERT INTO users VALUES(?,?,?,?)').run(userId,'refresh-fixture','fixture',0);
+ sql.prepare('INSERT INTO token_grants(id,user_id,amount,created_at) VALUES(?,?,?,?)').run('refresh-test',userId,100,0);
+ const before=await balance(db,userId);
+ const call=(game='word-magic')=>wallet.fetch(new Request('https://wallet.internal/word-refresh',{method:'POST',body:JSON.stringify({game,userId,runId})}),{DB:db});
+ assert.equal((await call('pair-us')).status,400);
+ assert.equal((await call()).status,200);assert.equal((await call()).status,200);
+ assert.equal(await balance(db,userId),before-3);
+ assert.equal(sql.prepare("SELECT count(*) n FROM game_entries WHERE game='word-magic-refresh' AND round_id=? AND state='spent'").get(runId).n,1);
+});
