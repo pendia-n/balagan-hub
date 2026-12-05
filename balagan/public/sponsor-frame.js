@@ -49,5 +49,5 @@ import {imageCarriages} from './sponsor-slots.mjs';
  new ResizeObserver(fill).observe(windowEl);
  fill();
  rail.onmouseenter=()=>hover=true;rail.onmouseleave=()=>hover=false;
- let last=0;function frame(t){if(!hover&&!open&&!document.hidden&&!rail.contains(document.activeElement)&&rows.length>0){offset+=Math.min(.05,(t-last)/1000)*51;const w=track.firstChild.getBoundingClientRect().width+8;if(offset>=w){observer.unobserve(track.firstChild);track.firstChild.remove();append();offset-=w;fill()}track.style.transform='translateX(-'+offset+'px)'}last=t;requestAnimationFrame(frame)}message('rail',60);requestAnimationFrame(frame);
+ let last=0;function frame(t){if(!hover&&!open&&!document.hidden&&!rail.contains(document.activeElement)&&rows.length>0){offset+=Math.min(.05,(t-last)/1000)*178.5;const w=track.firstChild.getBoundingClientRect().width+8;if(offset>=w){observer.unobserve(track.firstChild);track.firstChild.remove();append();offset-=w;fill()}track.style.transform='translateX(-'+offset+'px)'}last=t;requestAnimationFrame(frame)}message('rail',60);requestAnimationFrame(frame);
 })().catch(()=>parent.postMessage({sponsor:'close'},'*'));
