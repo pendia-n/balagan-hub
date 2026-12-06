@@ -13,7 +13,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -64,12 +64,22 @@ export default {
       return response({cost:3,balance:await balance(DB,userId,now)});
     }
     if (path === '/entry') {
-      if (!['echo-deep','air-death','parcel-float','drift-liner','mosslight-cove','pair-us','word-magic','organic-telegram','snow-rescue-continue'].includes(game)) return response({error:'game'}, 400);
+      if (!['echo-deep','air-death','parcel-float','drift-liner','mosslight-cove','pair-us','word-magic','organic-telegram','snow-rescue-continue','hydra-bit','hydra-bit-solo','tower-jumper'].includes(game)) return response({error:'game'}, 400);
       await refill(DB,userId,now);
       const entry = await reserveEntry(DB,{userId,game,roundId:runId},now);
       if (!entry || entry.state === 'released') return response({balance:await balance(DB,userId,now)}, 402);
       await settleRound(DB,game,runId,'spent',userId);
       return response({balance:await balance(DB,userId,now),cost:entry.cost});
+    }
+    if (path === '/hydra-reward') {
+      if (game !== 'hydra-bit' || ![35,70].includes(milestone)) return response({error:'milestone'},400);
+      const key='hydra-reward:'+runId+':'+milestone+':'+userId;
+      await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,10,NULL,? FROM users WHERE id=? AND EXISTS (
+          SELECT 1 FROM game_entries WHERE game='hydra-bit-solo' AND user_id=? AND round_id=? AND state='spent' AND cost=0
+        )`).bind(key,now,userId,userId,runId).run();
+      const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+      return grant ? response({amount:grant.amount}) : response({error:'entry-or-milestone'},409);
     }
     if (path === '/pair-hold' || path === '/pair-settle') {
       if (game !== 'pair-us') return response({error:'game'},400);
