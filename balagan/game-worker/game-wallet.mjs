@@ -13,7 +13,7 @@ export default {
   async fetch(request, { DB }) {
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-versus-reward'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -80,6 +80,19 @@ export default {
         )`).bind(key,now,userId,userId,runId).run();
       const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry-or-milestone'},409);
+    }
+    if (path === '/hydra-versus-reward') {
+      // The Hydra Worker calls this after its Durable Object derives the final rank.
+      // The browser never supplies a rank or score to the wallet service.
+      if (game !== 'hydra-bit' || !Number.isSafeInteger(info.rank) || info.rank < 1 || info.rank > 3) return response({error:'rank'},400);
+      const amount=info.rank===1?20:15;
+      const key='hydra-versus-reward:'+runId+':'+userId;
+      await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
+        SELECT ?,id,?,NULL,? FROM users WHERE id=? AND EXISTS (
+          SELECT 1 FROM game_entries WHERE game='hydra-bit' AND user_id=? AND round_id=? AND state='spent' AND cost=15
+        )`).bind(key,amount,now,userId,userId,runId).run();
+      const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
+      return grant ? response({amount:grant.amount}) : response({error:'entry-or-rank'},409);
     }
     if (path === '/pair-hold' || path === '/pair-settle') {
       if (game !== 'pair-us') return response({error:'game'},400);
