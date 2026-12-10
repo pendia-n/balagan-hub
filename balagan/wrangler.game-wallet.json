@@ -21,5 +21,21 @@
     "crons": [
       "*/5 * * * *"
     ]
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TOWER_RUNS",
+        "class_name": "TowerRewardRun"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "tower-v1",
+      "new_sqlite_classes": [
+        "TowerRewardRun"
+      ]
+    }
+  ]
 }

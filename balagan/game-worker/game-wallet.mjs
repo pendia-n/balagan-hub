@@ -1,3 +1,4 @@
+export {TowerRewardRun} from './tower-run.mjs';
 import { refill } from '../src/lib/fulfill.mjs';
 import { balance, reserveEntry, settleRound } from '../src/lib/wallet.mjs';
 
@@ -10,10 +11,11 @@ const response = (body, status = 200) => Response.json(body, {
 import {collectAds} from '../src/lib/sponsors.mjs';
 export default {
  async scheduled(controller,env,ctx){ctx.waitUntil(collectAds(env))},
-  async fetch(request, { DB }) {
+  async fetch(request, env) {
+    const {DB}=env;
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-versus-reward'].includes(path)) return response({error:'route'}, 404);
+    if (!['/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
@@ -44,6 +46,11 @@ export default {
       return grant ? response({amount:grant.amount}) : response({error:'grant'},409);
     }
     if (typeof runId !== 'string' || !uuid.test(runId)) return response({error:'run'}, 400);
+    if(path==='/tower-start'||path==='/tower-advance'){
+      if(game!=='tower-jumper')return response({error:'game'},400);
+      const stub=env.TOWER_RUNS.get(env.TOWER_RUNS.idFromName(runId));
+      return stub.fetch('https://tower.internal/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:path==='/tower-start'?'start':'advance',userId,runId,seq:info.seq,frames:info.frames})});
+    }
     if (path === '/roamy-furniture') {
       if (game !== 'tiny-roamy' || !['sofa','tv','bed','table','stove','basket','board','rug','lamp','plant','painting','vase','david'].includes(info.slot)) {
         return response({error:'furniture'},400);
