@@ -16,7 +16,7 @@ export class TowerRewardRun {
   if(!Number.isSafeInteger(data.seq)||data.seq<1)return reply({error:'sequence'},400);
   if(data.seq<=r.seq)return reply({ok:true,duplicate:true,seq:r.seq,cleared:r.sim.cleared,earned:r.awarded*5,ended:r.sim.ended});
   if(data.seq!==r.seq+1)return reply({error:'sequence-gap',expected:r.seq+1},409);
-  if(!Array.isArray(data.frames)||data.frames.length<1||data.frames.length>300||data.frames.some(b=>!Number.isSafeInteger(b)||b<0||b>255))return reply({error:'controls'},400);
+  if(!Array.isArray(data.frames)||data.frames.length<1||data.frames.length>300||data.frames.some(b=>!Number.isSafeInteger(b)||b<0||b>1023))return reply({error:'controls'},400);
   if(r.sim.ticks+data.frames.length>Math.floor((now-r.started)/1000*60)+60)return reply({error:'run-too-fast'},409);
   for(const bits of data.frames)advance(r.sim,bits);
   // Only landings computed by the server can create grants. Client counts are ignored.
