@@ -30,7 +30,7 @@ export async function monthlyPitches(db,window){
  // Select one highest-voted pitch per creator before taking the winning positions.
  const {results}=await db.prepare(`
   WITH totals AS (
-   SELECT p.id,p.owner_id,p.title,p.category,p.created_at,count(v.voter) AS votes
+   SELECT p.id,p.owner_id,p.title,p.category,p.target_game,p.created_at,count(v.voter) AS votes
    FROM thiskicks_pitches p LEFT JOIN thiskicks_monthly_votes v ON v.pitch_id=p.id AND v.created_at>=? AND v.created_at<?
    WHERE p.created_at>=? AND p.created_at<? GROUP BY p.id
   ), ranked AS (

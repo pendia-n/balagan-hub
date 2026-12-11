@@ -11,7 +11,7 @@ import {balance,pitchQuote,publishPitch,reserveEntry,settleRound} from '../src/l
 function fixture(t){
  const sql=new DatabaseSync(':memory:');
  t.after(()=>sql.close());
- for(const file of ['0001_accounts_wallet','0003_stripe_lifecycle','0004_billing_cancellation','0006_thiskicks_wallet','0008_pitch_rewards','0009_thiskicks_categories']){
+ for(const file of ['0001_accounts_wallet','0003_stripe_lifecycle','0004_billing_cancellation','0006_thiskicks_wallet','0008_pitch_rewards','0009_thiskicks_categories','0017_pitch_target_game']){
   sql.exec(readFileSync(new URL('../migrations/'+file+'.sql',import.meta.url),'utf8'));
  }
  sql.exec("INSERT INTO users VALUES('u','fixture','fixture',0)");
@@ -97,24 +97,25 @@ test('every offer creates Checkout with inline USD pricing and the intended recu
  }
 });
 
-test('Thiskicks publishes the first pitch free and later pitches for 30 tokens atomically',async t=>{
+test('Thiskicks publishes the first pitch for 5 and later pitches for 30 tokens atomically',async t=>{
  const {db,sql}=fixture(t);
  const now=1700000000;
- const pitch={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'The original pitch',image:null,maxCost:0,category:'balagan'};
+ const pitch={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'The original pitch',image:null,maxCost:5,category:'balagan',targetGame:'mosslight-cove'};
  const later={...pitch,id:crypto.randomUUID()};
- assert.deepEqual(await pitchQuote(db,'u',now),{cost:0,balance:10});
+ assert.deepEqual(await pitchQuote(db,'u',now),{cost:5,balance:10});
  assert.equal((await publishPitch(db,pitch,now)).id,pitch.id);
  assert.equal(await publishPitch(db,later,now),undefined);
  assert.equal(await publishPitch(db,{...later,maxCost:30},now),undefined);
  sql.exec("INSERT INTO token_grants VALUES('pack','u',50,NULL,0)");
- assert.deepEqual(await pitchQuote(db,'u',now),{cost:30,balance:60});
+ assert.deepEqual(await pitchQuote(db,'u',now),{cost:30,balance:55});
  assert.equal(await publishPitch(db,later,now),undefined);
  assert.equal((await publishPitch(db,{...later,maxCost:30},now)).id,later.id);
  assert.equal((await publishPitch(db,{...later,title:'Retry tries to replace the title',maxCost:30},now)).id,later.id);
- const saved=sql.prepare('SELECT title,category FROM thiskicks_pitches WHERE id=?').get(later.id);
+ const saved=sql.prepare('SELECT title,category,target_game FROM thiskicks_pitches WHERE id=?').get(later.id);
  assert.equal(saved.title,pitch.title);
  assert.equal(saved.category,'balagan');
- assert.equal(await balance(db,'u',now),30);
+ assert.equal(saved.target_game,'mosslight-cove');
+ assert.equal(await balance(db,'u',now),25);
  assert.equal(sql.prepare("SELECT count(*) AS n FROM game_entries WHERE game='thiskicks' AND state='spent'").get().n,2);
 });
 
@@ -375,3 +376,5 @@ test('Word Magic deck refresh charges three tokens once for a retried receipt',a
  assert.equal(await balance(db,userId),before-3);
  assert.equal(sql.prepare("SELECT count(*) n FROM game_entries WHERE game='word-magic-refresh' AND round_id=? AND state='spent'").get(runId).n,1);
 });
+
+test('Clash milestone service credits 5 tokens once and rejects invalid amounts',async t=>{const {db,sql}=fixture(t),wallet=(await import('../game-worker/game-wallet.mjs')).default;const uid=crypto.randomUUID(),run=crypto.randomUUID();sql.prepare('INSERT INTO users VALUES(?,?,?,0)').run(uid,'clash-tester','fixture');const payload={userId:uid,game:'clash-daemon',key:'milestone:'+run+':50',amount:5};const send=body=>wallet.fetch(new Request('https://wallet.internal/clash-grant',{method:'POST',body:JSON.stringify(body)}),{DB:db});assert.equal((await send(payload)).status,200);assert.equal((await send(payload)).status,200);assert.equal(sql.prepare('SELECT sum(amount) AS total FROM token_grants WHERE user_id=?').get(uid).total,5);assert.equal((await send({...payload,amount:50})).status,400)});

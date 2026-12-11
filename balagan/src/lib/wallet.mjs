@@ -60,15 +60,15 @@ function allocateTokens(db, userId, id, now) {
 
 export async function pitchQuote(db, userId, now=timestamp()) {
   const prior = await db.prepare('SELECT 1 FROM thiskicks_pitches WHERE owner_id=? LIMIT 1').bind(userId).first();
-  return {cost:prior ? pitchPrice : 0, balance:await balance(db,userId,now)};
+  return {cost:prior ? pitchPrice : 5, balance:await balance(db,userId,now)};
 }
 
-export async function publishPitch(db, {id, userId, title, body, image, maxCost, category='recreational'}, now=timestamp()) {
+export async function publishPitch(db, {id, userId, title, body, image, maxCost, category='recreational', targetGame='new'}, now=timestamp()) {
   const entryId = crypto.randomUUID();
   const charge = db.prepare(`
     WITH quote AS (
       SELECT CASE WHEN EXISTS(SELECT 1 FROM thiskicks_pitches WHERE owner_id=?)
-        THEN ? ELSE 0 END AS cost
+        THEN ? ELSE 5 END AS cost
     )
     INSERT INTO game_entries(id,user_id,game,round_id,cost,state,created_at)
     SELECT ?,?,'thiskicks',?,cost,'spent',? FROM quote
@@ -76,9 +76,9 @@ export async function publishPitch(db, {id, userId, title, body, image, maxCost,
     ON CONFLICT(user_id,game,round_id) DO NOTHING
   `).bind(userId,pitchPrice,entryId,userId,id,now,maxCost,userId,now,now);
   const publish = db.prepare(`
-    INSERT INTO thiskicks_pitches(id,owner_id,title,body,image_key,created_at,category)
-    SELECT ?,?,?,?,?,?,? FROM game_entries WHERE id=?
-  `).bind(id,userId,title,body,image,now,category,entryId);
+    INSERT INTO thiskicks_pitches(id,owner_id,title,body,image_key,created_at,category,target_game)
+    SELECT ?,?,?,?,?,?,?,? FROM game_entries WHERE id=?
+  `).bind(id,userId,title,body,image,now,category,targetGame,entryId);
   await db.batch([dailyCredit(db,userId,now),charge,allocateTokens(db,userId,entryId,now),publish]);
   return db.prepare('SELECT id,image_key FROM thiskicks_pitches WHERE id=? AND owner_id=?').bind(id,userId).first();
 }
