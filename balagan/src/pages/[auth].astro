@@ -3,8 +3,10 @@ import Balagan from '../layouts/Balagan.astro';
 import { handoff, handoffPath, signedIn } from '../lib/hub.mjs';
 export const prerender = false;
 const mode = Astro.params.auth;
+if (['signup','sign-up','login','sign-in'].includes(mode))return Astro.redirect((mode==='signup'||mode==='sign-up'?'/register':'/signin')+Astro.url.search,303);
 if (mode !== 'signin' && mode !== 'register') return new Response(null,{status:404});
 const info = handoff(Astro.url.searchParams);
+Astro.response.headers.set('Cache-Control','private, no-store, max-age=0');
 if (await signedIn(Astro.cookies)) return Astro.redirect(handoffPath(info),303);
 Astro.response.headers.set('Cache-Control','no-store');
 // Same-origin form posts need an Origin header for CSRF validation.

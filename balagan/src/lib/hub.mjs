@@ -13,7 +13,7 @@ export function handoff(query) {
   const challenge = query.get('challenge');
   const state = query.get('state');
   if (!gameHost(game) || !/^[0-9a-f]{64}$/.test(challenge ?? '') || !/^[0-9a-f]{32}$/.test(state ?? '')) return null;
-  return { game, challenge, state };
+  return { game, challenge, state, ...(query.get('prompt')==='none'?{prompt:'none'}:{}) };
 }
 export function handoffPath(info) {
   if(info?.ad)return '/ads?selected='+encodeURIComponent(info.ad)+(info.slot?'&pick=image&slot='+info.slot:'')+'#packages';

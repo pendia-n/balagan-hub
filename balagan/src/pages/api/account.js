@@ -35,6 +35,7 @@ export async function POST({ request, cookies, url }) {
     return redirect('/', sessionCookie('', 0));
   }
   if (mode !== 'register' && mode !== 'signin') return new Response('Unknown action', { status: 400 });
+  if(await signedIn(cookies))return redirect(handoffPath(info));
   const error = code => redirect('/' + mode + '?' + new URLSearchParams({ ...info, error: code }));
   const username = form.get('username')?.trim();
   const password = form.get('password');

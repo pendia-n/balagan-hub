@@ -9,7 +9,7 @@ export async function GET({ url, cookies }) {
   const redirect = location => new Response(null, { status: 303, headers: {
     Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
   }});
-  if (!session) return redirect('/signin?' + new URLSearchParams(info));
+  if (!session) return info.prompt==='none' ? redirect('https://'+gameHost(info.game)+'/auth/callback?'+new URLSearchParams({guest:'1',state:info.state})) : redirect('/signin?' + new URLSearchParams(info));
   const code = await newGameCode(bindings.DB, session.claims.sid, info.game, info.challenge);
   if (!code) return redirect('/signin?' + new URLSearchParams(info));
   return redirect('https://' + gameHost(info.game) + '/auth/callback?' + new URLSearchParams({code,state:info.state}));
