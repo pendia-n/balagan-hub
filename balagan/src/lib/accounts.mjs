@@ -6,6 +6,9 @@ const iterations = 100_000;
 const randomHex = length => hex(crypto.getRandomValues(new Uint8Array(length)));
 const hosts = Object.freeze({
   battering: 'battering.balagan.live',
+  astroexpress: 'astroexpress.balagan.live',
+  'deimp-totem': 'deimp-totem.balagan.live',
+  'unclasp-slime': 'unclasp-slime.balagan.live',
   'clash-daemon': 'clash-daemon.balagan.live',
   'snow-rescue': 'snow-rescue.balagan.live',
   'hydra-bit': 'hydra-bit.balagan.live',

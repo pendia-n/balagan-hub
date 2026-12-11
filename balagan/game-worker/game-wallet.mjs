@@ -15,11 +15,28 @@ export default {
     const {DB}=env;
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/battering-grant','/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
+    if (!['/arcade-entry','/arcade-grant','/battering-grant','/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
     const now = Math.floor(Date.now() / 1000);
+    if(path==='/arcade-entry'){
+      if(!['astroexpress','deimp-totem','unclasp-slime'].includes(game)||!['solo','hvm'].includes(info.mode)||!uuid.test(runId||''))return response({error:'entry'},400);
+      await refill(DB,userId,now);const item=game+'-'+info.mode;
+      const entry=await reserveEntry(DB,{userId,game:item,roundId:runId},now);
+      if(!entry||entry.state==='released')return response({balance:await balance(DB,userId,now)},402);
+      await settleRound(DB,item,runId,'spent',userId);return response({ok:true,cost:entry.cost,balance:await balance(DB,userId,now)});
+    }
+    if(path==='/arcade-grant'){
+      const {key,amount}=info,settings={astroexpress:{every:50,milestone:10,win:0,max:50},'deimp-totem':{every:25,milestone:3,win:5,max:5},'unclasp-slime':{every:15,milestone:5,win:15,max:75}},cfg=settings[game];
+      if(!cfg||typeof key!=='string'||!Number.isSafeInteger(amount)||amount<1||amount>cfg.max)return response({error:'grant'},400);
+      const m=/^(milestone|win):([0-9a-f-]{36}):([1-9][0-9]*)$/.exec(key),rank=/^ranking:-?[0-9]+:[0-9a-f-]{36}$/.test(key);
+      if(m){const count=Number(m[3]);if(m[1]==='milestone'&&(count%cfg.every||amount!==cfg.milestone)||m[1]==='win'&&(amount!==cfg.win||count!==(game==='deimp-totem'?10:1)))return response({error:'milestone'},400);
+        const paid=await DB.prepare("SELECT 1 FROM game_entries WHERE game=? AND user_id=? AND round_id=? AND state='spent'").bind(game+'-'+(m[1]==='win'?'hvm':'solo'),userId,m[2]).first();if(!paid)return response({error:'entry-owner'},403);
+      }else if(!rank||game==='deimp-totem'||!key.endsWith(':'+userId))return response({error:'grant-key'},400);
+      const id='arcade:'+game+':'+key+':'+userId;await DB.prepare('INSERT OR IGNORE INTO token_grants(id,user_id,amount,expires_at,created_at) SELECT ?,id,?,NULL,? FROM users WHERE id=?').bind(id,amount,now,userId).run();
+      const g=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(id).first();return g?response({ok:true,amount:g.amount}):response({error:'user-not-found'},404);
+    }
     if(path==='/battering-grant'){
       const {key,amount}=info;
       if(game!=='battering'||typeof key!=='string'||!Number.isSafeInteger(amount)||amount<1||amount>120||!(/^(?:milestone:[0-9a-f-]{36}:(?:20|40|60|80|100)|ranking:-?[0-9]+:[0-9a-f-]{36})$/.test(key)))return response({error:'grant'},400);

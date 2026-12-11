@@ -1,4 +1,7 @@
 const catalogue = [
+  {id:'astroexpress',name:'Astro Express',modes:['solo'],kind:'Space rail runner · Solo + HVM',art:'/arcade/astroexpress.jpg',color:'#8464bb',description:'Race luminous sky rails, repair broken tracks and survive increasingly dangerous endless sectors.',entry:'Free entry · 10 tokens per 50 consecutive solo sectors · 96-hour top-10 prizes',action:'Board the express',href:'https://astroexpress.balagan.live/'},
+  {id:'deimp-totem',name:'Deimp Totem',modes:['solo'],kind:'Physics siege · Solo + HVM',art:'/arcade/deimp-totem.jpg',color:'#bb976b',description:'Topple stone imps with spirit orbs while protecting sacred totems. Take on 200 fortresses or a ten-tower machine campaign.',entry:'Solo 1 token, earn 3 per 25 clears · HVM 2 tokens, win 5',action:'Begin the siege',href:'https://deimp-totem.balagan.live/'},
+  {id:'unclasp-slime',name:'Unclasp Slime',modes:['solo'],kind:'Grid pit defence · Solo + HVM',art:'/arcade/unclasp-slime.jpg',color:'#b8d8ae',description:'Aim at shielded slimes rising through a toy-block pit. Hold the stairs with balls and defend your platform with a sword.',entry:'Solo 4 tokens, earn 5 per 15 clears · HVM 10 tokens, win 15 · 48-hour top-15 prizes',action:'Defend the forge',href:'https://unclasp-slime.balagan.live/'},
   { id:'hydra-bit', name:'Hydra Bit', modes:['solo','friends'], kind:'Myth hunt · Solo + machine duel', art:'/arcade/hydra-bit.webp', color:'#526a62', rank:1,
     description:'Hold a lakeside rescue camp against hydras and myth creatures. Fight alone or challenge the machine field.',
     entry:'Solo is free · Versus machine costs 15 tokens', action:'Enter the North Basin', href:'https://hydra-bit.balagan.live/' },
@@ -78,5 +81,5 @@ const catalogue = [
     description:'Answer questions as a group and turn the answers into a song.',
     entry:'See the price in XMincing', action:'Open XMincing', href:'https://xmincing-ypoppy.balagan.live/' },
 ];
-const order=['hydra-bit', 'snow-rescue', 'clash-daemon', 'organic-telegram', 'word-magic', 'all-ways-luck', 'parcel-float', 'air-death', 'echo-deep', 'slow-vill', 'comfort-foods', 'mosslight-cove', 'battering', 'pair-us', 'tiny-roamy', 'weight-crack', 'drift-liner', 'height-lego', 'thiskicks', 'curious-marvel', 'tower-jumper', 'barara', 'wemember', 'sorriest', 'xmincing'];
+const order=['hydra-bit', 'snow-rescue', 'clash-daemon', 'astroexpress', 'deimp-totem', 'unclasp-slime', 'organic-telegram', 'word-magic', 'all-ways-luck', 'parcel-float', 'air-death', 'echo-deep', 'slow-vill', 'comfort-foods', 'mosslight-cove', 'battering', 'pair-us', 'tiny-roamy', 'weight-crack', 'drift-liner', 'height-lego', 'thiskicks', 'curious-marvel', 'tower-jumper', 'barara', 'wemember', 'sorriest', 'xmincing'];
 export const games=order.map(id=>catalogue.find(g=>g.id===id));
