@@ -43,12 +43,13 @@ export const newRun = () => ({
 	jumpPressed: false
 });
 const mix = (a, b, t) => a + (b - a) * t;
+export const plankScale = (index, plank) => 2 + (2 * ((index * 7 + plank * 3) % 8)) / 7;
 // The bridge has individual horizontal planks and genuine unsupported gaps.
 export function routeSurfaces(index) {
 	const c = crossingAt(index);
 	if (!['steps', 'ladder'].includes(c.type)) return [];
 	const bridge = c.type === 'ladder',
-		count = bridge ? 14 : 8;
+		count = 8;
 	const surfaces = Array.from({ length: count }, (_, j) => {
 		const t = (j + 1) / (count + 1);
 		return {
@@ -57,8 +58,8 @@ export function routeSurfaces(index) {
 			y: bridge
 				? mix(c.start.y, bridgeEnd(c).y, t) - 0.15
 				: mix(c.start.y, c.end.y, t) + Math.sin(t * Math.PI) * 1.5 - 0.15,
-			width: bridge ? 1.65 : 7,
-			depth: bridge ? 0.85 : 4.5,
+			width: bridge ? 1.65 * plankScale(index, j) : 7,
+			depth: bridge ? 0.85 * plankScale(index, j) : 4.5,
 			index
 		};
 	});
