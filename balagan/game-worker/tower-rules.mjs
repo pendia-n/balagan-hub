@@ -48,23 +48,29 @@ export function routeSurfaces(index) {
 	const c = crossingAt(index);
 	if (!['steps', 'ladder'].includes(c.type)) return [];
 	const bridge = c.type === 'ladder',
-		count = bridge ? 24 : 8;
+		count = bridge ? 14 : 8;
 	const surfaces = Array.from({ length: count }, (_, j) => {
 		const t = (j + 1) / (count + 1);
 		return {
-			x: mix(c.start.x, c.end.x, t),
+			x: mix(c.start.x, c.end.x, t) + (bridge ? Math.sin(j * 1.7) * 0.65 : 0),
 			z: mix(c.start.z, bridge ? bridgeEnd(c).z : c.end.z, t),
 			y: bridge
 				? mix(c.start.y, bridgeEnd(c).y, t) - 0.15
 				: mix(c.start.y, c.end.y, t) + Math.sin(t * Math.PI) * 1.5 - 0.15,
-			width: bridge ? 2.8 : 7,
-			depth: bridge ? 1.5 : 4.5,
+			width: bridge ? 1.65 : 7,
+			depth: bridge ? 0.85 : 4.5,
 			index
 		};
 	});
 	if (bridge) {
 		const end = bridgeEnd(c);
-		surfaces.push({ x: end.x, z: end.z + 1, y: end.y - 0.15, width: 2.8, depth: 2.7, index });
+		surfaces.push({ x: end.x, z: end.z + 1, y: end.y - 0.15, width: 1.8, depth: 2.7, index });
+		const rise = c.b.y + 0.15 - end.y,
+			steps = Math.ceil(rise / 0.25);
+		for (let j = 0; j <= steps; j++) {
+			const at = stairAt(c, end.y + (j * rise) / steps);
+			surfaces.push({ ...at, y: at.y - 0.15, width: 1.05, depth: 0.9, index, stair: true });
+		}
 	}
 	return surfaces;
 }
@@ -281,7 +287,8 @@ export function advance(s, bits) {
 		s.vz += ((-forward / len) * speed - s.vz) * rate;
 		s.vy = Math.max(-40, s.vy - (s.vy > 0 && !(bits & 32) ? 58 : 30) * dt);
 	}
-	const prevY = s.y;
+	const prevY = s.y,
+		wasGrounded = s.grounded;
 	s.x += s.vx * dt;
 	s.y += s.vy * dt;
 	s.z += s.vz * dt;
@@ -290,36 +297,34 @@ export function advance(s, bits) {
 	const surfaces = [];
 	for (let i = Math.max(0, near - 1); i <= near + 1; i++)
 		surfaces.push(platformAt(i), ...routeSurfaces(i));
-	for (const p of surfaces) {
+	for (const p of surfaces.sort((a, b) => b.y - a.y)) {
 		const overlap =
-			Math.abs(s.x - p.x) <= p.width / 2 + 0.24 && Math.abs(s.z - p.z) <= p.depth / 2 + 0.24;
-		if (overlap && prevY >= p.y + 0.05 && s.y <= p.y + 0.15 && s.vy <= 0) {
+			Math.abs(s.x - p.x) <= p.width / 2 + (p.width < 2 ? 0.08 : 0.24) &&
+			Math.abs(s.z - p.z) <= p.depth / 2 + (p.width < 2 ? 0.08 : 0.24);
+		if (
+			overlap &&
+			(prevY >= p.y + 0.05 ||
+				(p.stair && wasGrounded && p.y + 0.15 - prevY <= 0.29 && p.y + 0.15 - prevY >= -0.05)) &&
+			s.y <= p.y + 0.15 &&
+			s.vy <= 0
+		) {
 			const fall = s.vy;
 			s.y = p.y + 0.15;
 			s.vy = 0;
 			s.grounded = true;
 			s.jumps = 0;
 			if (p.depth === 20) s.cleared = Math.max(s.cleared, p.index);
-			s.action = fall < -10 ? 'Roll' : s.slide ? 'Slide' : 'Run';
+			s.action = p.stair
+				? 'Balance on exterior stairs'
+				: fall < -10
+					? 'Roll'
+					: s.slide
+						? 'Slide'
+						: 'Run';
 			break;
 		}
 	}
 	collideWalls(s, previous);
-	if (c.type === 'ladder') {
-		const end = bridgeEnd(c);
-		if (
-			forward > 0 &&
-			Math.abs(s.x - end.x) < 1.9 &&
-			Math.abs(s.z - end.z) < 2.4 &&
-			s.y >= end.y - 0.5 &&
-			s.y < end.y + 0.6
-		) {
-			s.traversal = { type: 'ladder', phase: 'approach', progress: 1 };
-			s.action = 'Approach exterior stairs';
-			s.vx = s.vy = s.vz = 0;
-			return s;
-		}
-	}
 	// Catch the next roof lip after a short landing, rather than fall through solid edges.
 	const next = platformAt(s.cleared + 1);
 	if (
