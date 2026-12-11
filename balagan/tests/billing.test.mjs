@@ -97,26 +97,23 @@ test('every offer creates Checkout with inline USD pricing and the intended recu
  }
 });
 
-test('Thiskicks publishes the first pitch for 5 and later pitches for 30 tokens atomically',async t=>{
- const {db,sql}=fixture(t);
- const now=1700000000;
- const pitch={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'The original pitch',image:null,maxCost:5,category:'balagan',targetGame:'mosslight-cove'};
- const later={...pitch,id:crypto.randomUUID()};
+test('Thiskicks first pitch is free and every later pitch costs 5 tokens atomically',async t=>{
+ const {db,sql}=fixture(t),now=1700000000;
+ const first={id:crypto.randomUUID(),userId:'u',title:'An idea',body:'Original pitch',image:null,maxCost:0,category:'balagan',targetGame:'mosslight-cove'};
+ assert.deepEqual(await pitchQuote(db,'u',now),{cost:0,balance:10});
+ assert.equal((await publishPitch(db,first,now)).id,first.id);
+ const second={...first,id:crypto.randomUUID()};
+ assert.equal(await publishPitch(db,second,now),undefined);
  assert.deepEqual(await pitchQuote(db,'u',now),{cost:5,balance:10});
- assert.equal((await publishPitch(db,pitch,now)).id,pitch.id);
- assert.equal(await publishPitch(db,later,now),undefined);
- assert.equal(await publishPitch(db,{...later,maxCost:30},now),undefined);
- sql.exec("INSERT INTO token_grants VALUES('pack','u',50,NULL,0)");
- assert.deepEqual(await pitchQuote(db,'u',now),{cost:30,balance:55});
- assert.equal(await publishPitch(db,later,now),undefined);
- assert.equal((await publishPitch(db,{...later,maxCost:30},now)).id,later.id);
- assert.equal((await publishPitch(db,{...later,title:'Retry tries to replace the title',maxCost:30},now)).id,later.id);
- const saved=sql.prepare('SELECT title,category,target_game FROM thiskicks_pitches WHERE id=?').get(later.id);
- assert.equal(saved.title,pitch.title);
- assert.equal(saved.category,'balagan');
- assert.equal(saved.target_game,'mosslight-cove');
- assert.equal(await balance(db,'u',now),25);
- assert.equal(sql.prepare("SELECT count(*) AS n FROM game_entries WHERE game='thiskicks' AND state='spent'").get().n,2);
+ assert.equal((await publishPitch(db,{...second,maxCost:5},now)).id,second.id);
+ assert.equal((await publishPitch(db,{...second,maxCost:5},now)).id,second.id);
+ assert.equal(await balance(db,'u',now),5);
+ const third={...first,id:crypto.randomUUID(),maxCost:5};
+ assert.equal((await publishPitch(db,third,now)).id,third.id);
+ assert.equal(await balance(db,'u',now),0);
+ assert.equal(await publishPitch(db,{...third,id:crypto.randomUUID()},now),undefined);
+ assert.equal(sql.prepare('SELECT target_game FROM thiskicks_pitches WHERE id=?').get(first.id).target_game,'mosslight-cove');
+ assert.deepEqual(sql.prepare("SELECT cost FROM game_entries WHERE game='thiskicks' ORDER BY rowid").all().map(r=>r.cost),[0,5,5]);
 });
 
 test('wallet return checks ownership and confirmed Stripe payment before crediting once',async t=>{

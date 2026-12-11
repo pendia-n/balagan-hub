@@ -27,7 +27,7 @@ const catalogue = [
     secondary:{label:'Open a court', href:'https://bar.ara.balagan.live/challenge/new'} },
   { id:'thiskicks', name:'Thiskicks', modes:['pitches'], kind:'Ideas · Public board', art:'/media/thiskicks-wide.png', color:'#dce689',
     description:'Suggest a Balagan game or share a project of your own. Browse, vote and get feedback.',
-    entry:'First pitch 5 tokens · Then 30 tokens', action:'Browse pitches', href:'https://thiskicks.balagan.live/board',
+    entry:'First pitch free · Then 5 tokens', action:'Browse pitches', href:'https://thiskicks.balagan.live/board',
     secondary:{label:'Write a pitch', href:'https://thiskicks.balagan.live/new'} },
   { id:'comfort-foods', name:'Comfort Foods', modes:['solo'], kind:'Five recipes · Solo', art:'/arcade/comfort-foods.png', color:'#edbf8f',
     description:'Steady your slice, stir the eggs, or brew a quiet cup of pour-over.',

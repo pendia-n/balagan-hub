@@ -1,7 +1,7 @@
 import { dailyCredit } from './free-credits.mjs';
 
 const prices = Object.freeze({ 'word-magic-refresh':3, 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'hydra-bit':15, 'hydra-bit-solo':0, 'tower-jumper':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
-export const pitchPrice = 30;
+export const pitchPrice = 5;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
   SELECT g.id, g.created_at, g.expires_at, g.amount - COALESCE((
@@ -60,7 +60,7 @@ function allocateTokens(db, userId, id, now) {
 
 export async function pitchQuote(db, userId, now=timestamp()) {
   const prior = await db.prepare('SELECT 1 FROM thiskicks_pitches WHERE owner_id=? LIMIT 1').bind(userId).first();
-  return {cost:prior ? pitchPrice : 5, balance:await balance(db,userId,now)};
+  return {cost:prior ? pitchPrice : 0, balance:await balance(db,userId,now)};
 }
 
 export async function publishPitch(db, {id, userId, title, body, image, maxCost, category='recreational', targetGame='new'}, now=timestamp()) {
@@ -68,7 +68,7 @@ export async function publishPitch(db, {id, userId, title, body, image, maxCost,
   const charge = db.prepare(`
     WITH quote AS (
       SELECT CASE WHEN EXISTS(SELECT 1 FROM thiskicks_pitches WHERE owner_id=?)
-        THEN ? ELSE 5 END AS cost
+        THEN ? ELSE 0 END AS cost
     )
     INSERT INTO game_entries(id,user_id,game,round_id,cost,state,created_at)
     SELECT ?,?,'thiskicks',?,cost,'spent',? FROM quote
