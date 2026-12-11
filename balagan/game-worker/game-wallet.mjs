@@ -15,11 +15,20 @@ export default {
     const {DB}=env;
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
+    if (!['/battering-grant','/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
     const now = Math.floor(Date.now() / 1000);
+    if(path==='/battering-grant'){
+      const {key,amount}=info;
+      if(game!=='battering'||typeof key!=='string'||!Number.isSafeInteger(amount)||amount<1||amount>120||!(/^(?:milestone:[0-9a-f-]{36}:(?:20|40|60|80|100)|ranking:-?[0-9]+:[0-9a-f-]{36})$/.test(key)))return response({error:'grant'},400);
+      if(key.startsWith('milestone:')&&amount!==5)return response({error:'amount'},400);
+      const id='battering:'+key+':'+userId;
+      await DB.prepare('INSERT OR IGNORE INTO token_grants(id,user_id,amount,expires_at,created_at) SELECT ?,id,?,NULL,? FROM users WHERE id=?').bind(id,amount,now,userId).run();
+      const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(id).first();
+      return grant?response({ok:true,amount:grant.amount}):response({error:'user-not-found'},404);
+    }
     if(path==='/clash-grant'){
       const {key,amount}=info;
       if(game!=='clash-daemon'||typeof key!=='string'||!Number.isSafeInteger(amount)||amount<1||amount>100||!(/^(?:milestone:[0-9a-f-]{36}:(?:50|100)|ranking:-?[0-9]+:[0-9a-f-]{36})$/.test(key)))return response({error:'grant'},400);

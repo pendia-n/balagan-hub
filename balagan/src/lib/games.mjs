@@ -56,6 +56,9 @@ const catalogue = [
   { id:'mosslight-cove', name:'Mosslight Cove', modes:['friends'], kind:'Cozy restoration · Shared island', art:'/arcade/mosslight-cove.webp', color:'#b9d3a2',
     description:'Tend moonleaf, relight lantern paths and build a bridge together. The island that restores the most opens Moon Cove.',
     entry:'Free to explore · 10 tokens per 48-hour round', action:'Visit Mosslight Cove', href:'https://mosslight-cove.balagan.live/' },
+  { id:'battering', name:'Battering', modes:['solo'], kind:'City rescue · Solo + HVM', art:'/arcade/battering.jpg', color:'#66886f',
+    description:'Protect civilians in a shrinking city safe zone. Gather supplies, call an ally and hold the streets.',
+    entry:'Both modes free · Solo: 5 tokens per 20 consecutive clears · Weekly top-20 prizes', action:'Hold the city', href:'https://battering.balagan.live/' },
   { id:'drift-liner', name:'Drift Liner', modes:['solo'], kind:'Cozy river · Solo', art:'/arcade/drift-liner.svg', color:'#a8d2bf',
     description:'Navigate an endless river in first or third person. Dodge rocks, protect your hull, or enter the competitive race.',
     entry:'Free practice · Scored and competitive runs: 10 tokens', action:'Drift downriver', href:'https://drift-in.balagan.live/' },
@@ -75,5 +78,5 @@ const catalogue = [
     description:'Answer questions as a group and turn the answers into a song.',
     entry:'See the price in XMincing', action:'Open XMincing', href:'https://xmincing-ypoppy.balagan.live/' },
 ];
-const order=['hydra-bit', 'snow-rescue', 'clash-daemon', 'organic-telegram', 'word-magic', 'all-ways-luck', 'parcel-float', 'air-death', 'echo-deep', 'slow-vill', 'comfort-foods', 'mosslight-cove', 'pair-us', 'tiny-roamy', 'weight-crack', 'drift-liner', 'height-lego', 'thiskicks', 'curious-marvel', 'tower-jumper', 'barara', 'wemember', 'sorriest', 'xmincing'];
+const order=['hydra-bit', 'snow-rescue', 'clash-daemon', 'organic-telegram', 'word-magic', 'all-ways-luck', 'parcel-float', 'air-death', 'echo-deep', 'slow-vill', 'comfort-foods', 'mosslight-cove', 'battering', 'pair-us', 'tiny-roamy', 'weight-crack', 'drift-liner', 'height-lego', 'thiskicks', 'curious-marvel', 'tower-jumper', 'barara', 'wemember', 'sorriest', 'xmincing'];
 export const games=order.map(id=>catalogue.find(g=>g.id===id));

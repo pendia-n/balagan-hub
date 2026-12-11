@@ -5,6 +5,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 const iterations = 100_000;
 const randomHex = length => hex(crypto.getRandomValues(new Uint8Array(length)));
 const hosts = Object.freeze({
+  battering: 'battering.balagan.live',
   'clash-daemon': 'clash-daemon.balagan.live',
   'snow-rescue': 'snow-rescue.balagan.live',
   'hydra-bit': 'hydra-bit.balagan.live',
