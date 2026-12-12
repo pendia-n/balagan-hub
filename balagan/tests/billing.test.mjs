@@ -202,10 +202,10 @@ test('signup credit is one-time and daily credit first appears at 21:05 UTC with
  sql.prepare("UPDATE users SET created_at=? WHERE id='u'").run(midnight-10);
  await signupCredit(db,'u',midnight-10).run();
  await signupCredit(db,'u',midnight-10).run();
- assert.equal(await balance(db,'u',midnight-1),25);
- assert.equal(await balance(db,'u',midnight),35);
- assert.equal(await balance(db,'u',midnight),35);
- assert.equal(await balance(db,'u',midnight+86400),35);
+ assert.equal(await balance(db,'u',midnight-1),10);
+ assert.equal(await balance(db,'u',midnight),20);
+ assert.equal(await balance(db,'u',midnight),20);
+ assert.equal(await balance(db,'u',midnight+86400),20);
 });
 
 test('the private arcade wallet charges once and grants only verified, distinct settlements',async t=>{

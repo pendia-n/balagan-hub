@@ -133,7 +133,7 @@ export default {
       const key='hydra-versus-reward:'+runId+':'+userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
         SELECT ?,id,?,NULL,? FROM users WHERE id=? AND EXISTS (
-          SELECT 1 FROM game_entries WHERE game='hydra-bit' AND user_id=? AND round_id=? AND state='spent' AND cost=15
+          SELECT 1 FROM game_entries WHERE game='hydra-bit' AND user_id=? AND round_id=? AND state='spent' AND (cost=15 OR (cost=0 AND free_day LIKE 'pass:%'))
         )`).bind(key,amount,now,userId,userId,runId).run();
       const grant=await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry-or-rank'},409);
@@ -168,7 +168,7 @@ export default {
       const key = 'delivery-reward:' + runId + ':' + milestone + ':' + userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
         SELECT ?,user_id,10,NULL,? FROM game_entries
-        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=10`)
+        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND (cost=10 OR (cost=0 AND free_day LIKE 'pass:%'))`)
         .bind(key,now,game,userId,runId).run();
       const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
       return grant ? response({amount:grant.amount}) : response({error:'entry'},409);
@@ -183,7 +183,7 @@ export default {
       const prefix = 'drift-reward:' + raceDay + ':%:' + userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
         SELECT ?,id,?,NULL,? FROM users WHERE id=? AND EXISTS (
-          SELECT 1 FROM game_entries WHERE game='drift-liner' AND user_id=? AND round_id=? AND state='spent' AND cost=10
+          SELECT 1 FROM game_entries WHERE game='drift-liner' AND user_id=? AND round_id=? AND state='spent' AND (cost=10 OR (cost=0 AND free_day LIKE 'pass:%'))
         ) AND (SELECT COALESCE(sum(amount),0) FROM token_grants WHERE id LIKE ?) <= ?`)
         .bind(key,amount,now,userId,userId,runId,prefix,230-amount).run();
       const grant = await DB.prepare('SELECT amount FROM token_grants WHERE id=?').bind(key).first();
@@ -195,7 +195,7 @@ export default {
         const entry=await reserveEntry(DB,{userId,game,roundId:runId},now);
         return entry?.state==='reserved' ? response({ok:true}) : response({error:'balance'},402);
       }
-      const entry=await DB.prepare('SELECT id,state FROM game_entries WHERE game=? AND user_id=? AND round_id=?')
+      const entry=await DB.prepare('SELECT id,state,free_day FROM game_entries WHERE game=? AND user_id=? AND round_id=?')
         .bind(game,userId,runId).first();
       if(!entry)return response({error:'entry'},409);
       if(path==='/luck-reward'){
@@ -207,6 +207,7 @@ export default {
       const charge=info.charge;
       if(![0,5,10].includes(charge))return response({error:'charge'},400);
       if(entry.state!=='reserved')return response({ok:true});
+      if(charge && entry.free_day?.startsWith('pass:')){await settleRound(DB,game,runId,'spent',userId);return response({ok:true});}
       if(!charge){
         await settleRound(DB,game,runId,'released',userId);
         return response({ok:true});
@@ -229,7 +230,7 @@ export default {
       const amount = awards[((milestone-1)%100)+1] ?? null;
       if (game !== 'word-magic' || !Number.isInteger(milestone) || amount === null) return response({error:'milestone'},400);
       const paid=await DB.prepare(`SELECT 1 FROM game_entries
-        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=15`).bind(game,userId,runId).first();
+        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND (cost=15 OR (cost=0 AND free_day LIKE 'pass:%'))`).bind(game,userId,runId).first();
       if(!paid)return response({error:'entry'},409);
       const key='word-reward:'+runId+':'+milestone+':'+userId;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
@@ -250,7 +251,7 @@ export default {
       const {loot}=info;
       if (game !== 'mosslight-cove' || !Object.hasOwn(coveLoot,loot)) return response({error:'loot'},400);
       const paid=await DB.prepare(`SELECT 1 FROM game_entries
-        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=10`).bind(game,userId,runId).first();
+        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND (cost=10 OR (cost=0 AND free_day LIKE 'pass:%'))`).bind(game,userId,runId).first();
       if(!paid)return response({error:'entry'},409);
       const key='cove-reward:'+runId+':'+userId+':'+loot;
       await DB.prepare(`INSERT OR IGNORE INTO token_grants (id,user_id,amount,expires_at,created_at)
@@ -262,7 +263,7 @@ export default {
       || (game === 'air-death' && milestone !== 1)) return response({error:'milestone'}, 400);
     if (game === 'echo-deep' || game === 'parcel-float') {
       const paid = await DB.prepare(`SELECT 1 FROM game_entries
-        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND cost=5`).bind(game,userId,runId).first();
+        WHERE game=? AND user_id=? AND round_id=? AND state='spent' AND (cost=5 OR (cost=0 AND free_day LIKE 'pass:%'))`).bind(game,userId,runId).first();
       if (!paid) return response({error:'entry'}, 409);
     }
     const key = 'solo-reward:' + game + ':' + runId + ':' + milestone + ':' + userId;

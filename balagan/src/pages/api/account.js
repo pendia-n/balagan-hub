@@ -48,6 +48,7 @@ export async function POST({ request, cookies, url }) {
   ).bind(bucket, now + 1800).first();
   if (limit.attempts > 18) return error('rate');
   let user;
+  let device;
   if (mode === 'register') {
     const code = form.get('recoveryCode');
     if (!strongPassword(password)) return error('strong-password');
@@ -56,7 +57,12 @@ export async function POST({ request, cookies, url }) {
     const createUser = db.prepare('INSERT INTO users(id,username,password_hash,created_at) VALUES (?,?,?,?) ON CONFLICT(username) DO NOTHING')
       .bind(user.id, username, await hashPassword(password, bindings.BALAGAN_PASSWORD_PEPPER), now);
     const security = db.prepare('INSERT INTO account_security(user_id,recovery_hash) SELECT id,? FROM users WHERE id=?').bind(await hashRecoveryCode(code, bindings.BALAGAN_PASSWORD_PEPPER), user.id);
-    const [result] = await db.batch([createUser, security, signupCredit(db, user.id, now)]);
+    const priorDevice=cookies.get('__Host-balagan-welcome-device')?.value;
+    device=/^[a-f0-9-]{36}$/.test(priorDevice??'')?priorDevice:crypto.randomUUID();
+    const deviceKey='welcome-device:'+await digest(device);
+    // A repeat on one browser is an abuse signal. Shared devices can still register.
+    const recordDevice=db.prepare('INSERT INTO auth_attempts(bucket,attempts,expires_at) SELECT ?,1,? FROM users WHERE id=? ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1,expires_at=excluded.expires_at').bind(deviceKey,now+31536000,user.id);
+    const [result] = await db.batch([createUser, security, signupCredit(db, user.id, now), recordDevice]);
     if (result.meta.changes !== 1) return error('username');
   } else {
     user = await db.prepare('SELECT id,password_hash FROM users WHERE username=?').bind(username).first();
@@ -64,5 +70,7 @@ export async function POST({ request, cookies, url }) {
   }
   const session = await newSession(db, user.id, now);
   const token = await signSession(bindings.BALAGAN_JWT_SECRET, session, hub, now);
-  return redirect(handoffPath(info), sessionCookie(token,session.expires_at,now));
+  const response=redirect(handoffPath(info), sessionCookie(token,session.expires_at,now));
+  if(device)response.headers.append('Set-Cookie','__Host-balagan-welcome-device='+device+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=31536000');
+  return response;
 }

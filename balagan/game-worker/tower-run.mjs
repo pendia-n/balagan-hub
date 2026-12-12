@@ -7,7 +7,7 @@ export class TowerRewardRun {
   await this.ready;const data=await request.json();const now=Date.now();
   if(data.action==='start'){
    if(this.run)return this.run.userId===data.userId?reply({ok:true,seq:this.run.seq}):reply({error:'run-owner'},403);
-   const entry=await this.env.DB.prepare("SELECT 1 FROM game_entries WHERE game='tower-jumper' AND user_id=? AND round_id=? AND state='spent' AND cost=10").bind(data.userId,data.runId).first();
+   const entry=await this.env.DB.prepare("SELECT 1 FROM game_entries WHERE game='tower-jumper' AND user_id=? AND round_id=? AND state='spent' AND (cost=10 OR (cost=0 AND free_day LIKE 'pass:%'))").bind(data.userId,data.runId).first();
    if(!entry)return reply({error:'paid-entry-required'},409);
    this.run={userId:data.userId,runId:data.runId,started:now,seq:0,sim:newRun(),awarded:0};await this.storage.put('run',this.run);return reply({ok:true,seq:0});
   }
@@ -24,7 +24,7 @@ export class TowerRewardRun {
   for(let m=r.awarded+1;m<=milestones;m++){
    const key=`tower-reward:${r.runId}:${m}:${r.userId}`;
    await this.env.DB.prepare(`INSERT OR IGNORE INTO token_grants(id,user_id,amount,expires_at,created_at)
-    SELECT ?,user_id,5,NULL,? FROM game_entries WHERE game='tower-jumper' AND user_id=? AND round_id=? AND state='spent' AND cost=10`).bind(key,nowSec,r.userId,r.runId).run();
+    SELECT ?,user_id,5,NULL,? FROM game_entries WHERE game='tower-jumper' AND user_id=? AND round_id=? AND state='spent' AND (cost=10 OR (cost=0 AND free_day LIKE 'pass:%'))`).bind(key,nowSec,r.userId,r.runId).run();
    r.awarded=m;
   }
   r.seq=data.seq;await this.storage.put('run',r);
