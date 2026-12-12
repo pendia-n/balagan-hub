@@ -78,7 +78,7 @@ test('a Stripe signature covers the exact body and rejects stale timestamps',asy
 
 test('every offer creates Checkout with inline USD pricing and the intended recurrence',()=>{
  const terms={
-  'tokens-50':[500,null], 'tokens-150':[700,null], 'tokens-500':[1500,null],
+  'tokens-50':[300,null], 'tokens-150':[700,null], 'tokens-500':[1500,null],
   'wallet-monthly':[1200,'month',1], 'wallet-annual':[13400,'year',1], 'wallet-two-year':[32600,'year',2],
  };
  assert.deepEqual(Object.keys(offers).sort(),Object.keys(terms).sort());
@@ -375,3 +375,16 @@ test('Word Magic deck refresh charges three tokens once for a retried receipt',a
 });
 
 test('Clash milestone service credits 5 tokens once and rejects invalid amounts',async t=>{const {db,sql}=fixture(t),wallet=(await import('../game-worker/game-wallet.mjs')).default;const uid=crypto.randomUUID(),run=crypto.randomUUID();sql.prepare('INSERT INTO users VALUES(?,?,?,0)').run(uid,'clash-tester','fixture');const payload={userId:uid,game:'clash-daemon',key:'milestone:'+run+':50',amount:5};const send=body=>wallet.fetch(new Request('https://wallet.internal/clash-grant',{method:'POST',body:JSON.stringify(body)}),{DB:db});assert.equal((await send(payload)).status,200);assert.equal((await send(payload)).status,200);assert.equal(sql.prepare('SELECT sum(amount) AS total FROM token_grants WHERE user_id=?').get(uid).total,5);assert.equal((await send({...payload,amount:50})).status,400)});
+
+// Existing $5 fixtures above deliberately verify that historic checkout amounts remain valid.
+test('new 50-token pack is three dollars and fulfills fifty tokens exactly once',async t=>{
+ const {db,sql}=fixture(t);
+ const form=checkoutParams({id:'new-price',offer:offers['tokens-50'],origin:'https://balagan.live'});
+ assert.equal(form.get('line_items[0][price_data][unit_amount]'),'300');
+ sql.exec("INSERT INTO checkout_orders(id,user_id,offer_id,amount_cents,stripe_session_id,state,created_at) VALUES('new-price','u','tokens-50',300,'cs_new_price','pending',0)");
+ const paid={id:'cs_new_price',mode:'payment',payment_status:'paid',currency:'usd',amount_total:300,metadata:{app:'balagan',order_id:'new-price'}};
+ const before=await balance(db,'u');
+ await fulfillStripe({DB:db},wrap('checkout.session.completed',paid));
+ await fulfillStripe({DB:db},wrap('checkout.session.completed',paid));
+ assert.equal(await balance(db,'u'),before+50);
+});

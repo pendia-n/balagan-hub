@@ -275,7 +275,7 @@ __name(publishPitch, "publishPitch");
 
 // worker/offers.mjs
 var offers = Object.freeze({
-  "tokens-50": { name: "50 Balagan tokens", cents: 500, tokens: 50, group: "wallet" },
+  "tokens-50": { name: "50 Balagan tokens", cents: 300, tokens: 50, group: "wallet" },
   "tokens-150": { name: "150 Balagan tokens", cents: 700, tokens: 150, group: "wallet" },
   "tokens-500": { name: "500 Balagan tokens", cents: 1500, tokens: 500, group: "wallet" },
   "wallet-monthly": { name: "Balagan 600 \xB7 monthly", cents: 1200, tokens: 600, interval: "month", count: 1, group: "wallet" },
