@@ -5,7 +5,7 @@ const { group, kind = 'all' } = Astro.props;
 const enabled = Boolean(bindings.STRIPE_SECRET_KEY && bindings.STRIPE_WEBHOOK_SECRET);
 const noVoluntaryRefund = new Set(['tokens-50','tokens-150','tokens-500','wallet-two-year']);
 const cards = Object.entries(offers).filter(([,offer]) => offer.group === group &&
- (kind === 'all' || Boolean(offer.interval) === (kind === 'subscription')));
+ (kind === 'all' || Boolean(offer.months) === (kind === 'subscription')));
 ---
 <div class="offer-grid">
   {cards.map(([id,offer]) => {
@@ -13,14 +13,14 @@ const cards = Object.entries(offers).filter(([,offer]) => offer.group === group 
       : offer.interval === 'month' ? 'Bills monthly'
       : offer.count === 1 ? 'Bills every year' : 'Bills every two years';
     const action = offer.interval ? 'Subscribe' : 'Buy once';
-    const heading = !offer.interval && offer.tokens ? '{count} tokens' : offer.name;
+    const heading = !offer.months && offer.tokens ? '{count} tokens' : offer.name;
     return <section class="panel">
     <h3 data-l10n={heading} data-l10n-count={offer.tokens}>{offer.name}</h3>
     <strong>{money(offer.cents)}</strong>
     <p data-l10n={billing}>{billing}</p>
-    {offer.tokens && offer.interval && <p data-l10n="{count} tokens each month. Subscription tokens reset monthly." data-l10n-count={offer.tokens}>{offer.tokens} tokens each month. Subscription tokens reset monthly.</p>}
-    {noVoluntaryRefund.has(id) && <small data-l10n="No voluntary refunds. Statutory rights apply.">No voluntary refunds. Statutory rights apply.</small>}
-    {id === 'wallet-monthly' && <small data-l10n="Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.">Voluntary refund requests must be made within eight hours of payment. Statutory rights apply.</small>}
+    {offer.months && <p>{offer.tokens} tokens each month for {offer.months} months. Unused pass tokens expire monthly. No automatic renewal.</p>}
+    <small>Contact support for missing credits, duplicate charges or withdrawals. Statutory rights apply.</small>
+    {enabled && offer.cryptoCents && <form data-astro-reload method="post" action={'/api/checkout?offer='+id+'&method=crypto'}><button>Pay with stablecoins · {money(offer.cryptoCents)}</button></form>}
     {enabled && <form data-astro-reload method="post" action={'/api/checkout?offer='+id}><button data-l10n={action}>{action}</button></form>}
   </section>})}
 </div>

@@ -79,7 +79,7 @@ test('a Stripe signature covers the exact body and rejects stale timestamps',asy
 test('every offer creates Checkout with inline USD pricing and the intended recurrence',()=>{
  const terms={
   'tokens-50':[300,null], 'tokens-150':[700,null], 'tokens-500':[1500,null],
-  'wallet-monthly':[1200,'month',1], 'wallet-annual':[13400,'year',1], 'wallet-two-year':[32600,'year',2],
+  'prepaid-year':[13400,null], 'prepaid-two-years':[32600,null],
  };
  assert.deepEqual(Object.keys(offers).sort(),Object.keys(terms).sort());
  for(const [id,[amount,interval,count]] of Object.entries(terms)){
@@ -387,4 +387,13 @@ test('new 50-token pack is three dollars and fulfills fifty tokens exactly once'
  await fulfillStripe({DB:db},wrap('checkout.session.completed',paid));
  await fulfillStripe({DB:db},wrap('checkout.session.completed',paid));
  assert.equal(await balance(db,'u'),before+50);
+});
+
+test('welcome visits survive missed days and only five paid entries use passes',async t=>{
+ const {db}=fixture(t), now=1700000000;
+ const {signupCredit,welcomeVisit}=await import('../src/lib/free-credits.mjs');
+ await signupCredit(db,'u',now).run();
+ for(const day of [0,1,1,2,4,5,8,11,12])await welcomeVisit(db,'u',now+day*86400).run();
+ assert.equal(await balance(db,'u',now+12*86400),80);
+ for(let i=0;i<6;i++)assert.equal((await reserveEntry(db,{userId:'u',game:'tower-jumper',roundId:crypto.randomUUID()},now+12*86400)).cost,i<5?0:10);
 });

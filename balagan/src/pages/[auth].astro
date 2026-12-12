@@ -26,7 +26,7 @@ const errors = new Map([
 <Balagan title={title}>
   <h1>{title}</h1>
   <p>One account for your Balagan games and wallet.</p>
-  {mode === 'register' && <p class="notice">Start with 25 free tokens. From the next refill, get 10 free tokens each day at 00:05 UTC+3.</p>}
+  {mode === 'register' && <p class="notice">Start with five paid-game passes. Earn 10 permanent tokens on each of your first seven visit days. From the next refill, get 10 free tokens each day at 00:05 UTC+3.</p>}
   <div class="panel auth-panel">
     {code && errors.has(code) && <p class="notice" role="alert">{errors.get(code)}</p>}
     {Astro.url.searchParams.get("reset") === "success" && <p class="notice" role="status">Password changed. Sign in with your new password.</p>}

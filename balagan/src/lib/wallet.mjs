@@ -1,4 +1,4 @@
-import { dailyCredit } from './free-credits.mjs';
+import { dailyCredit, welcomeVisit } from './free-credits.mjs';
 
 const prices = Object.freeze({ 'astroexpress-solo':0, 'astroexpress-hvm':0, 'deimp-totem-solo':1, 'deimp-totem-hvm':2, 'unclasp-slime-solo':4, 'unclasp-slime-hvm':10, 'word-magic-refresh':3, 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'hydra-bit':15, 'hydra-bit-solo':0, 'tower-jumper':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
 export const pitchPrice = 5;
@@ -22,14 +22,19 @@ export async function reserveEntry(db, {userId, game, roundId, dailyLimit=null},
   const date = new Date(now*1000).toISOString().slice(0,10);
   const dayStart = Math.floor((now + 175 * 60) / 86400) * 86400 - 175 * 60;
   const free = game==='wemember' ? date : null;
+  const passEligible = prices[game]>0 && !game.startsWith('roamy-') && !['word-magic-refresh','snow-rescue-continue'].includes(game);
   const reserve = db.prepare(`
     WITH free AS (
       SELECT ? AS day WHERE ? IS NOT NULL AND NOT EXISTS(
         SELECT 1 FROM game_entries WHERE user_id=? AND game=? AND free_day=? AND state!='released'
       )
+    ), pass AS (
+      SELECT ? AS marker WHERE ?=1 AND NOT EXISTS(SELECT 1 FROM free)
+      AND EXISTS(SELECT 1 FROM token_grants WHERE user_id=? AND id LIKE 'welcome:%')
+      AND (SELECT count(*) FROM game_entries WHERE user_id=? AND free_day LIKE 'pass:%' AND state!='released')<5
     ), eligible AS (
-      SELECT (SELECT day FROM free) AS day,
-        CASE WHEN EXISTS(SELECT 1 FROM free) THEN 0 ELSE ? END AS cost
+      SELECT coalesce((SELECT day FROM free),(SELECT marker FROM pass)) AS day,
+        CASE WHEN EXISTS(SELECT 1 FROM free) OR EXISTS(SELECT 1 FROM pass) THEN 0 ELSE ? END AS cost
     )
     INSERT INTO game_entries (id,user_id,game,round_id,cost,free_day,state,created_at)
     SELECT ?,?,?,?,cost,day,'reserved',? FROM eligible
@@ -37,10 +42,10 @@ export async function reserveEntry(db, {userId, game, roundId, dailyLimit=null},
       AND (? IS NULL OR EXISTS(SELECT 1 FROM game_entries WHERE user_id=? AND game=? AND round_id=?)
         OR (SELECT count(*) FROM game_entries WHERE user_id=? AND game=? AND state!='released' AND created_at>=?) < ?)
     ON CONFLICT(user_id,game,round_id) DO NOTHING
-  `).bind(free,free,userId,game,free,prices[game],
+  `).bind(free,free,userId,game,free,'pass:'+roundId,Number(passEligible),userId,userId,prices[game],
     id,userId,game,roundId,now,game==='all-ways-luck'?15:prices[game],userId,now,now,
     dailyLimit,userId,game,roundId,userId,game,dayStart,dailyLimit);
-  await db.batch([dailyCredit(db,userId,now),reserve,allocateTokens(db,userId,id,now)]);
+  await db.batch([welcomeVisit(db,userId,now),dailyCredit(db,userId,now),reserve,allocateTokens(db,userId,id,now)]);
   return db.prepare('SELECT id,state,cost,free_day FROM game_entries WHERE user_id=? AND game=? AND round_id=?')
     .bind(userId,game,roundId).first();
 }

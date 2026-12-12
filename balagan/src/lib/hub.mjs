@@ -1,3 +1,4 @@
+import {welcomeVisit} from './free-credits.mjs';
 import { env } from 'cloudflare:workers';
 import { SESSION_COOKIE, findLiveSession, verifySession } from './session.mjs';
 import { gameHost } from './accounts.mjs';
@@ -22,5 +23,6 @@ export function handoffPath(info) {
 export async function signedIn(cookies) {
   const claims = await verifySession(bindings.BALAGAN_JWT_SECRET, cookies.get(SESSION_COOKIE)?.value, hub);
   const user = await findLiveSession(bindings.DB, claims);
+  if(user) await welcomeVisit(bindings.DB,user.id,Math.floor(Date.now()/1000)).run();
   return user && { user, claims };
 }

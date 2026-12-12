@@ -39,7 +39,14 @@ export async function fulfillStripe(env,event){
   if(!offer||offer.interval)return;
   const statements=[db.prepare("UPDATE checkout_orders SET state='paid',stripe_payment_intent=?,stripe_customer=? WHERE id=? AND state='pending'")
    .bind(ref(data.payment_intent)??null,ref(data.customer)??null,order.id)];
-  if(offer.tokens){
+  if(offer.months){
+   // Anchor every grant to the same payment, including month-end purchases and webhook retries.
+   const start=data.created??order.created_at;
+   for(let index=0;index<offer.months;index++){
+    statements.push(db.prepare("INSERT OR IGNORE INTO token_grants(id,user_id,amount,expires_at,created_at) SELECT ?,user_id,?,?,? FROM checkout_orders WHERE id=? AND state='paid'")
+      .bind('prepaid:'+order.id+':'+index,offer.tokens,addMonth(start,index+1),addMonth(start,index),order.id));
+   }
+  }else if(offer.tokens){
    statements.push(db.prepare("INSERT OR IGNORE INTO token_grants SELECT id,user_id,?,NULL,unixepoch() FROM checkout_orders WHERE id=? AND state='paid'")
     .bind(offer.tokens,order.id));
   }else{
@@ -73,7 +80,7 @@ export async function fulfillStripe(env,event){
   if(order)await db.batch([
    db.prepare("UPDATE checkout_orders SET state='refunded' WHERE id=?").bind(order.id),
    db.prepare("UPDATE billing_entitlements SET status='refunded' WHERE stripe_order_id=?").bind(order.id),
-   db.prepare("UPDATE token_grants SET expires_at=unixepoch() WHERE id=?").bind(order.id)
+   db.prepare("UPDATE token_grants SET expires_at=unixepoch() WHERE id=? OR id LIKE ?").bind(order.id,'prepaid:'+order.id+':%')
   ]);
  }
 }

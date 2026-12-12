@@ -2,8 +2,8 @@
 import Balagan from '../layouts/Balagan.astro';
 import { money, offers } from '../lib/offers.mjs';
 
-const packs = Object.values(offers).filter(offer => !offer.interval);
-const memberships = Object.values(offers).filter(offer => offer.interval);
+const packs = Object.values(offers).filter(offer => !offer.months);
+const memberships = Object.values(offers).filter(offer => offer.months);
 
 const modes = [
   ['all', 'All'],
@@ -64,13 +64,13 @@ import { games } from '../lib/games.mjs';
   </section>
 
   <section class="wallet-strip" id="tokens" aria-labelledby="wallet-title">
-    <div><h2 id="wallet-title" data-l10n="One Balagan wallet">One Balagan wallet</h2><p>Start with 25 free tokens. Get 10 more each day at 00:05 UTC+3.</p></div>
+    <div><h2 id="wallet-title" data-l10n="One Balagan wallet">One Balagan wallet</h2><p>Start with five paid-game passes. Earn 10 permanent tokens on each of your first seven visit days. Get 10 more each day at 00:05 UTC+3.</p></div>
     <div class="wallet-actions"><a class="action primary" href="/wallet" data-l10n="Open wallet">Open wallet</a><a id="earn" href="/earn" data-l10n="How to earn tokens">How to earn tokens</a></div>
     <details class="wallet-prices">
       <summary data-l10n="View token prices">View token prices</summary>
       <div class="price-lists">
         <div><h3 data-l10n="One-time packs">One-time packs</h3><dl>{packs.map(offer => <div><dt data-l10n="{count} tokens" data-l10n-count={offer.tokens}>{offer.tokens} tokens</dt><dd>{money(offer.cents)}</dd></div>)}</dl><p>Pack tokens stay until spent.</p></div>
-        <div><h3 data-l10n="Monthly refills">Monthly refills</h3><dl>{memberships.map(offer => <div><dt data-l10n="{count} tokens/month" data-l10n-count={offer.tokens}>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} <span>{offer.interval === 'month' ? 'monthly' : offer.count === 2 ? 'every two years' : 'yearly'}</span></dd></div>)}</dl><p>Unused subscription and daily tokens reset at their next refill.</p></div>
+        <div><h3 data-l10n="Monthly refills">Monthly refills</h3><dl>{memberships.map(offer => <div><dt data-l10n="{count} tokens/month" data-l10n-count={offer.tokens}>{offer.tokens.toLocaleString('en-US')} tokens/month</dt><dd>{money(offer.cents)} <span>once for {offer.months} months · {money(offer.cryptoCents)} with stablecoins</span></dd></div>)}</dl><p>Unused subscription and daily tokens reset at their next refill.</p></div>
       </div>
     </details>
   </section>

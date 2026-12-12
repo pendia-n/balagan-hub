@@ -19,6 +19,9 @@ await refill(bindings.DB,current.user.id);
 const funds = await balance(bindings.DB,current.user.id);
 const window=dailyWindow(Math.floor(Date.now()/1000));
 const daily=await bindings.DB.prepare(`SELECT g.amount-COALESCE((SELECT sum(a.amount) FROM token_allocations a JOIN game_entries e ON e.id=a.entry_id WHERE a.grant_id=g.id AND e.state IN ('reserved','spent')),0) AS remaining FROM token_grants g WHERE g.id=?`).bind('promo:daily:'+window.start+':'+current.user.id).first();
+const welcome=await bindings.DB.prepare("SELECT count(*) AS visits FROM token_grants WHERE user_id=? AND id LIKE 'welcome:%'").bind(current.user.id).first();
+const used=await bindings.DB.prepare("SELECT count(*) AS n FROM game_entries WHERE user_id=? AND free_day LIKE 'pass:%' AND state!='released'").bind(current.user.id).first();
+const pass=await bindings.DB.prepare("SELECT min(expires_at) AS reset FROM token_grants WHERE user_id=? AND id LIKE 'prepaid:%' AND created_at<=unixepoch() AND expires_at>unixepoch()").bind(current.user.id).first();
 const dailyRemaining=daily?.remaining??0;
 const {results:history}=await bindings.DB.prepare(`
   SELECT id,game,cost AS amount,created_at,'debit' AS direction
@@ -54,6 +57,8 @@ const entryLabel=row=>{
 <Balagan title="Your Balagan wallet">
 <h1 data-l10n="Your wallet">Your wallet</h1>
 <section class="daily-credit" data-daily-expires={window.end*1000} aria-label="Daily credit">
+   {welcome.visits>0 && <p>{5-used.n} welcome entry passes available · {welcome.visits}/7 welcome days</p>}
+  {pass.reset && <p>Prepaid allowance resets or ends on {new Date(pass.reset*1000).toUTCString()}.</p>}
   <div><strong>{dailyRemaining} daily tokens remaining</strong><span>Purchased and earned balance · {funds-dailyRemaining} tokens</span></div>
   <p>Unused daily credit expires at the next refill.</p>
   <p>Next refill · 00:05 UTC+3 · <time datetime={new Date(window.end*1000).toISOString()}>{new Date(window.end*1000).toISOString().slice(0,16).replace('T',' ')} UTC</time></p>
@@ -62,7 +67,7 @@ const entryLabel=row=>{
 {checkoutState === 'paid' && <p class="notice" role="status" data-l10n="Payment confirmed. Your tokens are in your wallet.">Payment confirmed. Your tokens are in your wallet.</p>}
 {(checkoutState === 'pending' || Astro.url.searchParams.has('checkout') && !order) &&
   <p class="notice" role="status"><span data-l10n="Waiting for Stripe to confirm payment. Your balance updates after confirmation.">Waiting for Stripe to confirm payment. Your balance updates after confirmation.</span> <a href={Astro.url.pathname+Astro.url.search} data-l10n="Check payment status">Check payment status</a></p>}
-<p data-l10n="New accounts start with 25 free tokens. Your 10 daily tokens refill at 00:05 UTC+3. Unused daily tokens expire at the next refill.">New accounts start with 25 free tokens. Your 10 daily tokens refill at 00:05 UTC+3. Unused daily tokens expire at the next refill.</p>
+<p data-l10n="New accounts get five paid-game entry passes and 10 tokens on each of their first seven visit days. Your 10 daily tokens refill at 00:05 UTC+3. Unused daily tokens expire at the next refill.">New accounts get five paid-game entry passes and 10 tokens on each of their first seven visit days. Your 10 daily tokens refill at 00:05 UTC+3. Unused daily tokens expire at the next refill.</p>
 <p data-l10n="Game rewards and pack tokens stay until you spend them. Subscription tokens reset each month.">Game rewards and pack tokens stay until you spend them. Subscription tokens reset each month.</p>
 <p><a href="/earn" data-l10n="See entry prices and rewards by app">See entry prices and rewards by app</a></p>
 {Astro.url.searchParams.get('error') === 'checkout' && <p class="notice" role="alert" data-l10n="Stripe Checkout could not open. No payment was submitted. Please try again.">Stripe Checkout could not open. No payment was submitted. Please try again.</p>}
