@@ -1,0 +1,35 @@
+{
+  "name": "thiskicks",
+  "main": "game-worker/thiskicks.mjs",
+  "compatibility_date": "2026-11-17",
+  "triggers": {
+    "crons": [
+      "5 * * * *"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "thiskicks.balagan.live",
+      "custom_domain": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "BALAGAN",
+      "service": "balagan"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "balagan-auth",
+      "database_id": "2136db13-de0b-4484-8cd8-d14c835b2401"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PITCH_MEDIA",
+      "bucket_name": "thiskicks-pitch-media"
+    }
+  ]
+}
