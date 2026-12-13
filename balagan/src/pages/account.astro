@@ -64,5 +64,5 @@ const date = seconds => new Date(seconds*1000).toLocaleDateString('en-US',{year:
 
 <script>
 import {strongPassword} from '../lib/password-recovery.mjs';
-document.addEventListener('astro:page-load',()=>{const field=document.querySelector<HTMLInputElement>('#new-password'),hint=document.querySelector('#account-password-strength');field?.addEventListener('input',()=>{if(hint)hint.textContent=strongPassword(field.value)?'Password requirements met.':'Use 12–128 characters with letters and numbers; avoid common or repetitive passwords.';field.setCustomValidity(strongPassword(field.value)?'':'Choose a stronger password.');});});
+(()=>{const field=document.querySelector<HTMLInputElement>('#new-password'),hint=document.querySelector('#account-password-strength');field?.addEventListener('input',()=>{if(hint)hint.textContent=strongPassword(field.value)?'Password requirements met.':'Use 12–128 characters with letters and numbers; avoid common or repetitive passwords.';field.setCustomValidity(strongPassword(field.value)?'':'Choose a stronger password.');});})();
 </script>

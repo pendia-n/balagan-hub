@@ -17,7 +17,6 @@ const code = Astro.url.searchParams.get('error');
 const errors = new Map([
  ['format','Use a username of 3–24 letters, numbers, underscores or hyphens, and a password of 12–128 characters.'],
  ['strong-password','Use 12–128 characters, including letters and numbers. Avoid common or repetitive passwords.'],
- ['recovery-code','Choose an 8-character secret code using lowercase letters and digits, different from your username.'],
  ['rate','Too many attempts. Try again in a few minutes.'],
  ['username','That username is taken. Choose another.'],
  ['credentials','The username or password didn’t match.']
@@ -34,16 +33,16 @@ const errors = new Map([
       <input type="hidden" name="mode" value={mode}>
       {info && Object.entries(info).map(([name,value]) => <input type="hidden" name={name} value={value}>)}
       <label for="username">Username</label>
-      <input id="username" name="username" required autocomplete="username" minlength="3" maxlength="24" spellcheck="false" autocapitalize="none" aria-describedby={mode === 'register' ? 'username-status' : undefined}>
-      {mode === 'register' && <p class="field-hint" id="username-status" role="status">Use 3–24 letters, numbers, underscores or hyphens.</p>}
+      <input id="username" name="username" required autocomplete="username" minlength="3" maxlength="24" spellcheck="false" autocapitalize="none" aria-describedby="username-status">
+      <p class="field-hint" id="username-status" role="status">Use 3–24 letters, numbers, underscores or hyphens.</p>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete={mode === 'register' ? 'new-password' : 'current-password'} aria-describedby={mode === 'register' ? 'password-status' : undefined}>
-      {mode === 'register' && <p class="field-hint" id="password-status" role="status">Use 12–128 characters, including letters and numbers. A long, unique passphrase works well.</p>}
-      {mode === 'register' && <>
-        <label for="recoveryCode">Secret recovery code</label>
-        <input id="recoveryCode" name="recoveryCode" type="password" required minlength="8" maxlength="8" pattern="[a-z0-9]{8}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="recovery-hint" />
-        <p id="recovery-hint" class="field-hint">Choose exactly 8 lowercase letters and digits. Save this privately: you need it to reset a forgotten password. We cannot show it again.</p>
-      </>}
+      {mode === 'register' && <section id="checks">
+        <strong id="password-status" role="status">Password requirements</strong>
+        <progress value="0" max="5" aria-label="Password requirements met"></progress>
+        <ul>{['12–128 characters','A letter','A number','Six different characters','Avoid starting with password, qwerty or 123456'].map(label=><li><span>○</span> {label}</li>)}</ul>
+        <p>We’ll generate your recovery code after you sign up.</p>
+      </section>}
       <button>{mode === 'register' ? 'Create account' : 'Sign in'}</button>
     </form>
     {mode === 'signin' && <p><a href="/recover">Forgot your password?</a></p>}
@@ -53,15 +52,16 @@ const errors = new Map([
 
 <script>
 import { validUsername } from '../lib/accounts.mjs';
-import { strongPassword } from '../lib/password-recovery.mjs';
+import { passwordChecks } from '../lib/password-recovery.mjs';
 
-document.addEventListener('astro:page-load', () => {
+const register = !!document.querySelector('#checks');
 const username = document.querySelector<HTMLInputElement>('#username');
 const usernameStatus = document.getElementById('username-status');
 if (username && usernameStatus) {
   let timer: ReturnType<typeof setTimeout>;
   let controller: AbortController;
-  username.addEventListener('input', () => {
+  const checkName = () => {
+    usernameStatus.removeAttribute('data-good');
     clearTimeout(timer);
     controller?.abort();
     const name = username.value.trim();
@@ -77,32 +77,47 @@ if (username && usernameStatus) {
         const response = await fetch('/api/username-availability?' + new URLSearchParams({username:name}), {signal:check.signal});
         if (!response.ok) throw new Error();
         const {available} = await response.json();
-        if (!check.signal.aborted) usernameStatus.textContent = available ? 'Username available.' : 'That username is already taken.';
+        if (check.signal.aborted) return;
+        usernameStatus.dataset.good=String(register ? available : !available);
+        usernameStatus.textContent = register
+          ? (available ? '✓ Username available.' : 'That username is already taken.')
+          : (available ? 'Username not found. Check the spelling.' : '✓ Username found.');
       } catch {
         if (!check.signal.aborted) usernameStatus.textContent = 'Availability will be checked when you submit.';
       }
     }, 350);
-  });
+  };
+  username.addEventListener('input',checkName);
+  if(username.value)checkName();
 }
 
 const password = document.querySelector<HTMLInputElement>('#password');
 const passwordStatus = document.getElementById('password-status');
 if (password && passwordStatus) {
-  password.addEventListener('input', () => {
-    const value = password.value;
-    if (value.length < 12) {
-      passwordStatus.textContent = `Use at least 12 characters (${value.length} so far).`;
-    } else if (!strongPassword(value) || value.length < 16 || new Set(value.toLowerCase()).size < 6 || /^(password|qwerty|123456)/i.test(value)) {
-      passwordStatus.textContent = 'Length requirement met. Try a longer, less predictable passphrase.';
-    } else {
-      passwordStatus.textContent = 'Length requirement met. Use a unique passphrase you haven’t used elsewhere.';
-    }
-  });
+  const update = () => {
+    const results=passwordChecks(password.value);
+    const count=results.filter(Boolean).length;
+    document.querySelectorAll<HTMLElement>('#checks li').forEach((item,i)=>{
+      item.dataset.good=String(results[i]);
+      item.querySelector('span')!.textContent=results[i]?'✓':'○';
+    });
+    document.querySelector('progress')!.value=count;
+    passwordStatus.textContent=count===5?'All password requirements met':count+' of 5 requirements met';
+    password.setCustomValidity(count===5?'':'Meet all five password requirements.');
+  };
+  password.addEventListener('input',update);
+  password.addEventListener('change',update);
+  update();
 }
-});
 </script>
 
 <style>
+#checks {font-size:.92rem;margin:10px 0 18px}
+#checks ul {list-style:none;padding:0;margin:6px 0}
+#checks progress {display:block;width:100%;accent-color:#14734d}
+[data-good=true] {color:#11613e;font-weight:650}
+#username-status[data-good=false] {color:#982533}
+
 .field-hint { margin: 4px 0 12px; font-size: .875rem; min-height: 1.5em; }
 
 @media (max-width: 420px) {

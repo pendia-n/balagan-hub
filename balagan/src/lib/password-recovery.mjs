@@ -1,13 +1,17 @@
 import {digest,hashPassword,matchesPassword,validPassword} from './accounts.mjs';
 export const PASSWORD_COOLDOWN=86400;
 export const RECOVERY_COOKIE='__Host-balagan-recovery';
-export const validRecoveryCode=code=>typeof code==='string'&&/^[a-z0-9]{8}$/.test(code);
-export const strongPassword=password=>validPassword(password)&&/\p{L}/u.test(password)&&/[0-9]/.test(password)&&new Set(password).size>=6&&!/^(password|qwerty|123456)/i.test(password);
+export const validRecoveryCode=code=>typeof code==='string'&&/^(?:[a-z0-9]{8}|[a-f0-9]{32})$/.test(code);
+export const passwordChecks = value => [
+  validPassword(value), /\p{L}/u.test(value), /[0-9]/.test(value),
+  new Set(value).size >= 6, !!value && !/^(password|qwerty|123456)/i.test(value)
+];
+export const strongPassword = value => typeof value==='string' && passwordChecks(value).every(Boolean);
 export function recoveryCookie(token=''){
  return `${RECOVERY_COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${token?600:0}`;
 }
 export async function hashRecoveryCode(code,pepper){
- if(!validRecoveryCode(code))throw Error('Use exactly 8 lowercase letters and digits.');
+ if(!validRecoveryCode(code))throw Error('Invalid recovery code.');
  return hashPassword('balagan-recovery:'+code,pepper);
 }
 export async function matchesRecoveryCode(code,saved,pepper){

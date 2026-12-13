@@ -1,6 +1,6 @@
 # Balagan password recovery
 
-New accounts choose an eight-character recovery code (lowercase letters and digits). Only a salted, peppered PBKDF2 hash is stored; the code is never shown again. Existing signed-in accounts without a code can enroll one on Account.
+New accounts receive a random 128-bit recovery code after registration. Save the 32 hexadecimal characters from the one-time screen. Existing eight-character codes remain valid. Only a salted, peppered PBKDF2 hash is stored; the code is never shown again. Existing signed-in accounts without a code can enroll one on Account.
 
 Signed-out flow: `/recover` asks for username, verifies its configured secret code, and only then presents the new-password form. Verification creates a ten-minute, HttpOnly recovery cookie; the database stores its digest and account version. Neither the code nor verification token is placed in a URL.
 
