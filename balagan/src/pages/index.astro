@@ -175,3 +175,19 @@ document.addEventListener('astro:page-load', () => {
 @media (max-width:720px) { .opening { grid-template-columns:minmax(0,1fr); } .opening h1 br { display:none; } .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:480px) { .opening { border-radius:14px; } .opening h1 { font-size:clamp(2.62rem,10vw,3.16rem); } .opening h1 br { display:initial; } .featured img { aspect-ratio:2/1; } .opening-copy>p { margin-bottom:.8rem; } .browse { margin-left:0; display:flex; width:fit-content; } .today { grid-template-columns:1fr; gap:8px; } .today-actions { grid-column:auto; } .game-grid { grid-template-columns:1fr; } }
 </style>
+<script>
+ const home=document.querySelector('#habibi .description');
+ if(home){
+  const refresh=async()=>{
+   if(document.hidden)return;
+   try{
+    const response=await fetch('https://habibi.balagan.live/status');
+    if(!response.ok)return;
+    const {people,site,visitor}=await response.json();
+    if(people&&visitor)home.textContent=people+' here · A visiting '+visitor.replace('redpanda','red panda').replace('guineapig','guinea pig')+' at the '+['living room','bedroom','bathroom','park','lakeside camp','glasshouse','snow cabin','seaside cottage'][site]+'.';
+    else home.textContent='Meet two residents and a new visitor every four hours. Watch, react and keep a sightings journal.';
+   }catch{}
+  };
+  refresh();setInterval(refresh,60000);
+ }
+</script>
