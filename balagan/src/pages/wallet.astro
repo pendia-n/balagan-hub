@@ -52,6 +52,7 @@ const entryLabel=row=>{
   if(row.id.startsWith('cove-reward:'))return 'Mosslight Cove · reward';
   if(row.id.startsWith('cooking-reward:'))return 'Comfort Foods · reward';
   if(row.id.startsWith('pitch-month:'))return 'Thiskicks · reward';
+  if(row.id.startsWith('betilim:'))return 'Betilim · '+row.id.split(':')[1].split('-')[0]+' prize';
   return 'Tokens added';
 };
 ---

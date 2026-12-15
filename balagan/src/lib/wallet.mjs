@@ -1,6 +1,6 @@
 import { dailyCredit, welcomeVisit } from './free-credits.mjs';
 
-const prices = Object.freeze({ 'astroexpress-solo':0, 'astroexpress-hvm':0, 'deimp-totem-solo':1, 'deimp-totem-hvm':2, 'unclasp-slime-solo':4, 'unclasp-slime-hvm':10, 'word-magic-refresh':3, 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'hydra-bit':15, 'hydra-bit-solo':0, 'tower-jumper':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
+const prices = Object.freeze({ 'betilim-horse':15, 'betilim-motorcycle':35, 'astroexpress-solo':0, 'astroexpress-hvm':0, 'deimp-totem-solo':1, 'deimp-totem-hvm':2, 'unclasp-slime-solo':4, 'unclasp-slime-hvm':10, 'word-magic-refresh':3, 'snow-rescue-continue':3, wemember:15, sorriest:20, barara:30, 'echo-deep':5, 'air-death':5, 'parcel-float':5, 'drift-liner':10, 'mosslight-cove':10, 'pair-us':5, 'word-magic':15, 'organic-telegram':10, 'all-ways-luck':10, 'hydra-bit':15, 'hydra-bit-solo':0, 'tower-jumper':10, 'roamy-sofa':100, 'roamy-tv':90, 'roamy-bed':85, 'roamy-table':65, 'roamy-stove':90, 'roamy-basket':40, 'roamy-board':35, 'roamy-rug':45, 'roamy-lamp':50, 'roamy-plant':45, 'roamy-painting':45, 'roamy-vase':55, 'roamy-david':125 });
 export const pitchPrice = 5;
 const timestamp = () => Math.floor(Date.now() / 1000);
 const availableGrants = `
@@ -22,7 +22,7 @@ export async function reserveEntry(db, {userId, game, roundId, dailyLimit=null},
   const date = new Date(now*1000).toISOString().slice(0,10);
   const dayStart = Math.floor((now + 175 * 60) / 86400) * 86400 - 175 * 60;
   const free = game==='wemember' ? date : null;
-  const passEligible = prices[game]>0 && !game.startsWith('roamy-') && !['word-magic-refresh','snow-rescue-continue'].includes(game);
+  const passEligible = prices[game]>0 && !game.startsWith('betilim-') && !game.startsWith('roamy-') && !['word-magic-refresh','snow-rescue-continue'].includes(game);
   const reserve = db.prepare(`
     WITH free AS (
       SELECT ? AS day WHERE ? IS NOT NULL AND NOT EXISTS(

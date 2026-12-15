@@ -15,11 +15,29 @@ export default {
     const {DB}=env;
     if (request.method !== 'POST') return response({error:'method'}, 405);
     const path = new URL(request.url).pathname;
-    if (!['/habibi','/arcade-entry','/arcade-grant','/battering-grant','/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
+    if (!['/betilim-entry','/betilim-grant','/habibi','/arcade-entry','/arcade-grant','/battering-grant','/clash-grant','/word-refresh','/balance','/entry','/reward','/cove-reward','/social-reward','/pair-hold','/pair-settle','/word-reward','/cooking-reward','/delivery-reward','/luck-hold','/luck-settle','/luck-reward','/roamy-reward','/roamy-furniture','/roamy-neighbor','/drift-reward','/hydra-reward','/hydra-solo-owner','/hydra-versus-reward','/tower-start','/tower-advance'].includes(path)) return response({error:'route'}, 404);
     const info = await request.json().catch(() => null);
     if (!info || typeof info.userId !== 'string' || !uuid.test(info.userId)) return response({error:'user'}, 400);
     const { userId, game, runId, milestone } = info;
     const now = Math.floor(Date.now() / 1000);
+    if(path==='/betilim-entry'){
+      if(game!=='betilim'||!['horse','motorcycle'].includes(info.mode)||!uuid.test(runId||''))return response({error:'entry'},400);
+      await refill(DB,userId,now);
+      const item=game+'-'+info.mode;
+      const entry=await reserveEntry(DB,{userId,game:item,roundId:runId},now);
+      if(!entry||entry.state==='released')return response({error:'balance'},402);
+      if(entry.state!=='spent')await settleRound(DB,item,runId,'spent',userId);
+      return response({ok:true,cost:entry.cost});
+    }
+    if(path==='/betilim-grant'){
+      const {key,amount}=info;
+      const [period,owner]=String(key).split(':');
+      const max={round:50,day:100,week:200}[period.split('-')[0]];
+      if(game!=='betilim'||owner!==userId||!/^(round|day|week)-[0-9]{13}$/.test(period)||!Number.isInteger(amount)||amount<1||amount>max)return response({error:'grant'},400);
+      const id='betilim:'+period+':'+userId;
+      await DB.prepare('INSERT OR IGNORE INTO token_grants(id,user_id,amount,expires_at,created_at) SELECT ?,id,?,NULL,? FROM users WHERE id=?').bind(id,amount,now,userId).run();
+      return await DB.prepare('SELECT id FROM token_grants WHERE id=?').bind(id).first()?response({ok:true,amount}):response({error:'unknown'},404);
+    }
     if(path==='/habibi'){
       const {tier,day}=info, amount=[1,1,2,3,5,8,10][tier];
       if(!Number.isInteger(tier)||!amount||day!==Math.floor((now+10500)/86400))return response({error:'tier'},400);
