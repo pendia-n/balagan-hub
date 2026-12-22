@@ -1,4 +1,4 @@
-export const SESSION_SECONDS = 77 * 86400;
+export const SESSION_SECONDS = 220 * 86400;
 export const SESSION_COOKIE = '__Host-balagan';
 const issuer = 'https://balagan.live';
 const clock = () => Math.floor(Date.now() / 1000);
@@ -21,9 +21,17 @@ async function keyFromHex(secret) {
   return crypto.subtle.importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 
+// Older game clients reject audience tokens longer than 77 days.
+export function audienceSession(session, audience, now = clock()) {
+  if (['balagan','astroexpress','battering','clash-daemon','unclasp-slime'].includes(audience)) return session;
+  const expires_at = Math.min(session.expires_at, now + 77 * 86400);
+  return expires_at === session.expires_at ? session : { ...session, expires_at, parentExp: session.expires_at };
+}
+
 export async function signSession(secret, session, audience, now = clock()) {
   if (session.expires_at <= now || session.expires_at > now + SESSION_SECONDS) throw new Error('Invalid session expiry');
-  const payload = encodeJson({ iss: issuer, aud: audience, sub: session.user_id, sid: session.id, iat: now, exp: session.expires_at });
+  session = audienceSession(session, audience, now);
+  const payload = encodeJson({ iss: issuer, aud: audience, sub: session.user_id, sid: session.id, iat: now, exp: session.expires_at, parentExp: session.parentExp });
   const input = jwtHeader + '.' + payload;
   const signature = await crypto.subtle.sign('HMAC', await keyFromHex(secret), utf8.encode(input));
   return input + '.' + encode(new Uint8Array(signature));
@@ -55,5 +63,5 @@ export async function findLiveSession(db, claims, now = clock()) {
   if (!claims) return null;
   return db.prepare(
     'SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.user_id = ? AND s.expires_at = ? AND s.expires_at > ?'
-  ).bind(claims.sid, claims.sub, claims.exp, now).first();
+  ).bind(claims.sid, claims.sub, claims.parentExp ?? claims.exp, now).first();
 }
