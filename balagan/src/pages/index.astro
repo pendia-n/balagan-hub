@@ -56,6 +56,7 @@ import { games } from '../lib/games.mjs';
             <h3>{game.name}</h3>
             <p class="description" data-l10n={game.description}>{game.description}</p>
             <p class="entry" data-l10n={game.entry}>{game.entry}</p>
+            {game.seats && <p class="entry">Multiplayer win · up to {game.multiplayerReward} tokens</p>}
             {game.seats && <a class="mode-guide" href={'/earn#'+game.id} data-l10n="Modes and rewards">Modes and rewards</a>}
             <div class="cabinet-actions">
               <a class="action" href={game.href}><span data-l10n={game.action}>{game.action}</span> <span aria-hidden="true">↗</span></a>

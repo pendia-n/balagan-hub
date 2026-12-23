@@ -10,7 +10,7 @@ for(const game of games.filter(g=>g.seats||g.modes.includes('multiplayer'))){
   assert.match(game.kind,/Multiplayer/)
   assert.doesNotMatch(game.entry,/both modes/i)
   const section=earn.split('id="'+game.id+'">')[1].split('</section>')[0]
-  assert.ok(section.includes("seats('"+game.id+"')"))
+  assert.ok(section.includes("multiplayer('"+game.id+"')"))
   assert.match(section,/Multiplayer · Free/)
   assert.doesNotMatch(section,/placeholder|coming soon/i)
  })
