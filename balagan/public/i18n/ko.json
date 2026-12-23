@@ -757,5 +757,9 @@
   "Three losses. Run over.": "세 번 패배했습니다. 게임 종료.",
   "Run ended.": "게임이 종료되었습니다.",
   "Losses": "패배",
-  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "100레벨마다 보상이 반복됩니다. 각 주기의 20레벨 +5, 60레벨 +15, 80레벨 +30, 100레벨 +80토큰입니다. 유료 플레이에는 레벨 제한이 없습니다."
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "100레벨마다 보상이 반복됩니다. 각 주기의 20레벨 +5, 60레벨 +15, 80레벨 +30, 100레벨 +80토큰입니다. 유료 플레이에는 레벨 제한이 없습니다.",
+  "Multiplayer": "멀티플레이",
+  "Guest friendly": "게스트 참여 가능",
+  "Modes and rewards": "모드 및 보상",
+  "Spend tokens on paid game entries, competitive modes, retries and Thiskicks pitches.": "토큰으로 유료 게임 참가, 경쟁 모드, 재도전 및 Thiskicks 제안 등록 비용을 결제하세요."
 }

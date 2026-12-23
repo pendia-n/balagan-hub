@@ -757,5 +757,9 @@
   "Three losses. Run over.": "Three losses. Run over.",
   "Run ended.": "Run ended.",
   "Losses": "Losses",
-  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap."
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.",
+  "Multiplayer": "Multiplayer",
+  "Guest friendly": "Guest friendly",
+  "Modes and rewards": "Modes and rewards",
+  "Spend tokens on paid game entries, competitive modes, retries and Thiskicks pitches.": "Spend tokens on paid game entries, competitive modes, retries and Thiskicks pitches."
 }

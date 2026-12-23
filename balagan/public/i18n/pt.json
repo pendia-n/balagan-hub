@@ -757,5 +757,9 @@
   "Three losses. Run over.": "Três derrotas. Fim da partida.",
   "Run ended.": "Partida encerrada.",
   "Losses": "Derrotas",
-  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Cada ciclo de 100 níveis repete as recompensas: +5 no nível 20, +15 no 60, +30 no 80 e +80 no 100. Partidas pagas não têm limite de nível."
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "Cada ciclo de 100 níveis repete as recompensas: +5 no nível 20, +15 no 60, +30 no 80 e +80 no 100. Partidas pagas não têm limite de nível.",
+  "Multiplayer": "Multijogador",
+  "Guest friendly": "Para visitantes",
+  "Modes and rewards": "Modos e recompensas",
+  "Spend tokens on paid game entries, competitive modes, retries and Thiskicks pitches.": "Use fichas para entrar em jogos pagos, competir, tentar de novo e publicar propostas no Thiskicks."
 }

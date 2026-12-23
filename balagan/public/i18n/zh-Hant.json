@@ -757,5 +757,9 @@
   "Three losses. Run over.": "已失敗三次，挑戰結束。",
   "Run ended.": "挑戰已結束。",
   "Losses": "失敗次數",
-  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "每 100 關重複相同獎勵：該循環第 20 關 +5、第 60 關 +15、第 80 關 +30、第 100 關 +80 代幣。付費遊戲沒有關卡上限。"
+  "Every 100 levels repeats the same rewards: +5 at level 20, +15 at 60, +30 at 80, and +80 at 100 within that cycle. Paid runs have no level cap.": "每 100 關重複相同獎勵：該循環第 20 關 +5、第 60 關 +15、第 80 關 +30、第 100 關 +80 代幣。付費遊戲沒有關卡上限。",
+  "Multiplayer": "多人遊戲",
+  "Guest friendly": "可訪客遊玩",
+  "Modes and rewards": "模式與獎勵",
+  "Spend tokens on paid game entries, competitive modes, retries and Thiskicks pitches.": "代幣可用於付費遊戲、競賽模式、重試及在 Thiskicks 發表提案。"
 }
